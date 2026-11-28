@@ -46,6 +46,10 @@ export async function POST(request: Request) {
       if (error) throw error;
       return NextResponse.json({ path: `/bagsh?invite=${token}` });
     }
+    if (body.action === "create") {
+      const denied = await teacherAccess(request, true);
+      if (denied) return denied;
+    }
     const username =
       typeof body.username === "string"
         ? body.username.trim().toLowerCase()
@@ -53,17 +57,33 @@ export async function POST(request: Request) {
     const password = typeof body.password === "string" ? body.password : "";
     if (
       !/^[a-z0-9._-]{3,40}$/.test(username) ||
-      password.length < (body.action === "setup" ? 10 : 1) ||
+      password.length < (["setup", "create"].includes(body.action) ? 10 : 1) ||
       password.length > 128
     ) {
       return NextResponse.json(
         {
-          error: body.action === "setup"
+          error: ["setup", "create"].includes(body.action)
             ? "Нэвтрэх нэр 3–40 латин тэмдэгт, нууц үг 10–128 тэмдэгт байна."
             : "Нэвтрэх нэр болон нууц үгээ шалгана уу.",
         },
         { status: 400 },
       );
+    }
+    if (body.action === "create") {
+      if (typeof body.name !== "string" || !body.name.trim() || body.name.length > 100)
+        return NextResponse.json({ error: "Багшийн нэрээ оруулна уу." }, { status: 400 });
+      const email = `${randomUUID()}@teachers.aldar.invalid`;
+      const { data, error } = await client.auth.admin.createUser({ email, password, email_confirm: true });
+      if (error || !data.user)
+        return NextResponse.json({ error: "Багшийн аккаунт үүсгэж чадсангүй. Нууц үгээ шалгана уу." }, { status: 400 });
+      const { error: profileError } = await client.from("teacher_profiles").insert({
+        user_id: data.user.id, username, name: body.name.trim(), login_email: email, role: "teacher",
+      });
+      if (profileError) {
+        await client.auth.admin.deleteUser(data.user.id);
+        return NextResponse.json({ error: profileError.code === "23505" ? "Энэ нэвтрэх нэр ашиглагдсан байна." : "Багшийн бүртгэл хадгалж чадсангүй." }, { status: 400 });
+      }
+      return NextResponse.json({ success: true, username }, { status: 201 });
     }
     if (body.action === "setup") {
       const existingTeacher = await getTeacher();
