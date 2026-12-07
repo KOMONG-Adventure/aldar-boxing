@@ -1,14 +1,12 @@
 import TeacherLogin from "@/components/TeacherLogin";
-import ParentPortal from "@/components/ParentPortal";
 import { Suspense } from "react";
 
 async function LoginForm({
   searchParams,
 }: {
-  searchParams: Promise<{ invite?: string; role?: string }>;
+  searchParams: Promise<{ invite?: string }>;
 }) {
   const params = await searchParams;
-  if (!params.invite && params.role !== "teacher") return <ParentPortal />;
   return (
     <TeacherLogin
       invite={typeof params.invite === "string" ? params.invite : ""}
@@ -17,7 +15,7 @@ async function LoginForm({
 }
 
 export default function TeacherPage(props: {
-  searchParams: Promise<{ invite?: string; role?: string }>;
+  searchParams: Promise<{ invite?: string }>;
 }) {
   return (
     <Suspense
