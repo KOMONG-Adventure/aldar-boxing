@@ -3,6 +3,7 @@ import type { Guardian, Member } from "@/lib/db";
 import { createPublicRegistration } from "@/lib/student-data";
 import { getSupabaseAdmin, SupabaseConfigurationError } from "@/lib/supabase/server";
 import { isPublicRegistrationComplete } from "@/lib/public-registration";
+import { getParent } from "@/lib/parent-auth";
 
 const editableFields = [
   "lastName", "birthDate", "registerNumber", "gender", "level", "joinedDate",
@@ -20,6 +21,9 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Зургийн хэмжээ хэтэрсэн байна. Жижиг зураг сонгоно уу." }, { status: 413 });
     }
     const body = JSON.parse(raw);
+    const parent = body?.parentRegistration === true ? await getParent() : null;
+    if (body?.parentRegistration === true && !parent)
+      return NextResponse.json({ error: "Эцэг эхийн эрхээр нэвтэрнэ үү." }, { status: 401 });
     if (!body || typeof body !== "object" || Array.isArray(body)) {
       return NextResponse.json({ error: "Бүртгэлийн мэдээлэл буруу байна." }, { status: 400 });
     }
@@ -57,7 +61,7 @@ export async function POST(request: Request) {
     if (body.avatarUrl && (typeof body.avatarUrl !== "string" || !body.avatarUrl.startsWith("data:image/"))) {
       return NextResponse.json({ error: "Профайл зургаа файлаас сонгоно уу." }, { status: 400 });
     }
-    const id = `public_${body.submissionId}`;
+    const id = parent ? `parent_${parent.user_id}_${body.submissionId}` : `public_${body.submissionId}`;
     const client = getSupabaseAdmin();
     const { data: existing, error } = await client.from("students").select("id").eq("id", id).maybeSingle();
     if (error) throw error;
@@ -68,7 +72,7 @@ export async function POST(request: Request) {
         name: body.name.trim(), phone: body.phone.trim(), guardians,
         status: "UNPAID", paymentDate: "", expireDate: "", createdAt: new Date().toISOString(),
         avatarUrl: body.avatarUrl || "", attendancesCount: 0, assignedSessionIds: [],
-      });
+      }, parent?.user_id);
     }
     return NextResponse.json({ success: true }, { status: 201, headers: { "Cache-Control": "no-store" } });
   } catch (error) {
