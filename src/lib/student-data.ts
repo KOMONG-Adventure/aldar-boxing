@@ -57,7 +57,7 @@ export async function getStudentAppData(): Promise<AppData> {
   return local;
 }
 
-export async function saveStudentAppData(data: AppData, registrationOnly = false, parentId?: string): Promise<void> {
+export async function saveStudentAppData(data: AppData, registrationOnly = false): Promise<void> {
   if (!registrationOnly) {
     throw new Error("Энэ хэсгийн хадгалалт дараагийн үе шатанд холбогдоно.");
   }
@@ -90,7 +90,6 @@ export async function saveStudentAppData(data: AppData, registrationOnly = false
       // Legacy generated cartoon URLs are replaced by the UI's initials placeholder.
     }
     const row = toStudentRow(member, avatarPath);
-    if (!before && parentId) row.parent_user_id = parentId;
     const changes = Object.fromEntries(Object.entries(row).filter(([key, value]) =>
       key !== "id" && key !== "created_at" && JSON.stringify(value) !== JSON.stringify(before?.[key])));
     if (before && Object.keys(changes).length === 0) continue;
@@ -127,9 +126,9 @@ export function saveMemberRegistration(data: AppData) {
   return saveStudentAppData(data, true);
 }
 
-export async function createPublicRegistration(member: Member, parentId?: string) {
+export async function createPublicRegistration(member: Member) {
   const data = getDbData();
   data.members = [member];
   snapshots.set(data, { rows: new Map(), avatars: new Map() });
-  await saveStudentAppData(data, true, parentId);
+  await saveMemberRegistration(data);
 }

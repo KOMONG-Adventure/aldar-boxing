@@ -12,7 +12,6 @@ interface AddMemberModalProps {
   canManageFinance?: boolean;
   onMemberAdded?: () => void;
   publicRegistration?: boolean;
-  parentRegistration?: boolean;
 }
 
 const registrationKey = "aldar-public-registration-completed";
@@ -26,7 +25,7 @@ function registrationSnapshot() {
 }
 function registrationServerSnapshot() { return -1; }
 
-export default function AddMemberModal({ onMemberAdded, publicRegistration = false, canManageFinance = false, parentRegistration = false }: AddMemberModalProps) {
+export default function AddMemberModal({ onMemberAdded, publicRegistration = false, canManageFinance = false }: AddMemberModalProps) {
   const [isOpen, setIsOpen] = useState(publicRegistration);
   const [submitted, setSubmitted] = useState(false);
   const savedRegistration = useSyncExternalStore(subscribeRegistration, registrationSnapshot, registrationServerSnapshot);
@@ -167,7 +166,7 @@ export default function AddMemberModal({ onMemberAdded, publicRegistration = fal
       const res = await fetch(publicRegistration ? "/api/burtgel" : "/api/members", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(publicRegistration ? { ...payload, submissionId: submissionId.current, parentRegistration } : payload),
+        body: JSON.stringify(publicRegistration ? { ...payload, submissionId: submissionId.current } : payload),
       });
 
       if (!res.ok) {
@@ -176,9 +175,7 @@ export default function AddMemberModal({ onMemberAdded, publicRegistration = fal
       }
 
       if (publicRegistration) {
-        if (!parentRegistration) {
-          try { localStorage.setItem(registrationKey, "true"); } catch { /* Keep the success screen when storage is unavailable. */ }
-        }
+        try { localStorage.setItem(registrationKey, "true"); } catch { /* Keep the success screen when storage is unavailable. */ }
         setSubmitted(true);
         submissionId.current = null;
       } else setIsOpen(false);
@@ -213,10 +210,10 @@ export default function AddMemberModal({ onMemberAdded, publicRegistration = fal
     }
   };
 
-  if (publicRegistration && !parentRegistration && savedRegistration === -1) {
+  if (publicRegistration && savedRegistration === -1) {
     return <p role="status" className="text-center text-sm text-zinc-400">Уншиж байна…</p>;
   }
-  if (publicRegistration && (submitted || (!parentRegistration && savedRegistration === 1))) {
+  if (publicRegistration && (submitted || savedRegistration === 1)) {
     return (
       <div className="mx-auto w-full max-w-lg rounded-3xl border border-zinc-800 bg-[var(--club-panel)] p-8 text-center text-white">
         <CheckCircle2 size={40} className="mx-auto mb-4 text-emerald-400" />

@@ -106,7 +106,6 @@ export default function TeacherLogin({ invite }: { invite: string }) {
         <a className="block text-center text-sm text-zinc-400" href="/burtgel">
           Сурагч бүртгүүлэх
         </a>
-        <a className="block text-center text-sm text-zinc-400" href="/etseg-eh">Эцэг эхийн эрхээр нэвтрэх / Бүртгүүлэх</a>
         {invite && (
           <a className="block text-center text-sm text-zinc-400" href="/bagsh">
             Багшийн эрхээр нэвтрэх
