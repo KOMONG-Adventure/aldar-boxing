@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useSyncExternalStore } from "react";
 import { 
   Plus, X, User, ShieldCheck, Dumbbell,
   CheckCircle2, HeartHandshake, MapPin
@@ -14,9 +14,21 @@ interface AddMemberModalProps {
   publicRegistration?: boolean;
 }
 
+const registrationKey = "aldar-public-registration-completed";
+function subscribeRegistration(listener: () => void) {
+  window.addEventListener("storage", listener);
+  return () => window.removeEventListener("storage", listener);
+}
+function registrationSnapshot() {
+  try { return localStorage.getItem(registrationKey) === "true" ? 1 : 0; }
+  catch { return 0; }
+}
+function registrationServerSnapshot() { return -1; }
+
 export default function AddMemberModal({ onMemberAdded, publicRegistration = false, canManageFinance = false }: AddMemberModalProps) {
   const [isOpen, setIsOpen] = useState(publicRegistration);
   const [submitted, setSubmitted] = useState(false);
+  const savedRegistration = useSyncExternalStore(subscribeRegistration, registrationSnapshot, registrationServerSnapshot);
   const submissionId = useRef<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [avatarUrl, setAvatarUrl] = useState("");
@@ -163,6 +175,7 @@ export default function AddMemberModal({ onMemberAdded, publicRegistration = fal
       }
 
       if (publicRegistration) {
+        try { localStorage.setItem(registrationKey, "true"); } catch { /* Keep the success screen when storage is unavailable. */ }
         setSubmitted(true);
         submissionId.current = null;
       } else setIsOpen(false);
@@ -197,13 +210,15 @@ export default function AddMemberModal({ onMemberAdded, publicRegistration = fal
     }
   };
 
-  if (publicRegistration && submitted) {
+  if (publicRegistration && savedRegistration === -1) {
+    return <p role="status" className="text-center text-sm text-zinc-400">Уншиж байна…</p>;
+  }
+  if (publicRegistration && (submitted || savedRegistration === 1)) {
     return (
       <div className="mx-auto w-full max-w-lg rounded-3xl border border-zinc-800 bg-[var(--club-panel)] p-8 text-center text-white">
         <CheckCircle2 size={40} className="mx-auto mb-4 text-emerald-400" />
         <h1 className="text-xl font-bold">Бүртгэл амжилттай илгээгдлээ</h1>
         <p className="mt-2 text-sm text-zinc-400">Таны мэдээллийг ALDAR Boxing клуб хүлээн авлаа.</p>
-        <button type="button" onClick={() => setSubmitted(false)} className="mt-6 min-h-11 rounded-xl bg-rose-600 px-5 py-3 text-sm font-semibold hover:bg-rose-700">Өөр сурагч бүртгэх</button>
       </div>
     );
   }
