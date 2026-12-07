@@ -46,7 +46,7 @@ export default function TeacherLogin({ invite }: { invite: string }) {
       >
         <p className="text-xs font-semibold tracking-widest text-red-300">ALDAR BOXING CLUB</p>
         <h1 className="font-bold text-2xl tracking-tight">
-          {invite ? "Багшийн эрх үүсгэх" : "Багш нэвтрэх"}
+          {invite ? "Багшийн эрх үүсгэх" : "Нэвтрэх"}
         </h1>
         {invite && (
           <label className="block text-sm">
@@ -108,8 +108,8 @@ export default function TeacherLogin({ invite }: { invite: string }) {
         </a>
         <a className="block text-center text-sm text-zinc-400" href="/etseg-eh">Эцэг эхийн эрхээр нэвтрэх / Бүртгүүлэх</a>
         {invite && (
-          <a className="block text-center text-sm text-zinc-400" href="/bagsh">
-            Багшийн эрхээр нэвтрэх
+          <a className="block text-center text-sm text-zinc-400" href="/bagsh?role=teacher">
+            Багш / Админ
           </a>
         )}
       </form>

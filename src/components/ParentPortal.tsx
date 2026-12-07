@@ -35,7 +35,7 @@ export default function ParentPortal() {
     <div className="mx-auto max-w-lg space-y-5">
       <header className="text-center">
         <p className="text-xs font-bold tracking-widest text-zinc-400">ALDAR BOXING CLUB</p>
-        <h1 className="mt-2 text-2xl font-bold">{parent ? "Миний хүүхдүүд" : "Эцэг эхийн хэсэг"}</h1>
+        <h1 className="mt-2 text-2xl font-bold">{parent ? "Миний хүүхдүүд" : "Нэвтрэх"}</h1>
       </header>
       {!ready ? <p role="status" className="text-center text-zinc-400">Уншиж байна…</p> : parent ? <>
         <div className="flex items-center justify-between gap-3 rounded-2xl border border-zinc-800 bg-[var(--club-panel)] p-4">
@@ -84,7 +84,7 @@ export default function ParentPortal() {
         {signup && <p className="text-xs text-zinc-400">Нууц үг 10-аас доошгүй тэмдэгт байна. SMS баталгаажуулалт одоогоор идэвхгүй.</p>}
         <button disabled={busy} className="flex w-full items-center justify-center gap-2 rounded-xl bg-red-600 p-3 font-bold disabled:opacity-50">{busy && <LoaderCircle size={18} className="animate-spin" />}{busy ? "Түр хүлээнэ үү…" : signup ? "Бүртгүүлж нэвтрэх" : "Нэвтрэх"}</button>
         <button type="button" disabled={busy} onClick={() => { setSignup(!signup); setError(""); }} className="w-full text-sm text-zinc-400">{signup ? "Аккаунттай юу? Нэвтрэх" : "Шинэ аккаунт нээх"}</button>
-        <a href="/bagsh" className="block text-center text-sm text-zinc-400">Багшийн нэвтрэх хэсэг</a>
+        <a href="/bagsh?role=teacher" className="block text-center text-sm text-zinc-400">Багш / Админ</a>
       </form>}
       {error && <p role="alert" className="text-sm text-red-400">{error}</p>}
     </div>
