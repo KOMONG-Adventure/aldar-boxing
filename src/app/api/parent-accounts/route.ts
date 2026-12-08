@@ -22,12 +22,67 @@ export async function GET(request: Request) {
   return NextResponse.json(
     {
       accounts: accounts.data,
+      currentUserId: actor.user_id,
       parents: accounts.data.filter((a) => a.role === "parent"),
       students: students.data,
       links: links.data,
     },
     { headers: { "Cache-Control": "no-store" } },
   );
+}
+
+export async function DELETE(request: Request) {
+  const actor = await authorizeTeacher(request, true);
+  if (actor instanceof NextResponse) return actor;
+  try {
+    const id = new URL(request.url).searchParams.get("id");
+    const body = await request.json();
+    if (
+      !id ||
+      !/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(
+        id,
+      ) ||
+      typeof body.confirmation !== "string"
+    )
+      return NextResponse.json(
+        { error: "Устгах аккаунтаа сонгож баталгаажуулна уу." },
+        { status: 400 },
+      );
+    const db = getSupabaseAdmin();
+    const prepared = await db.rpc("prepare_account_deletion", {
+      p_actor: actor.user_id,
+      p_target: id,
+      p_confirmation: body.confirmation,
+    });
+    if (prepared.error)
+      return NextResponse.json(
+        {
+          error:
+            prepared.error.code === "P0001"
+              ? prepared.error.message
+              : "Аккаунтыг устгахад бэлдэж чадсангүй.",
+        },
+        { status: 409 },
+      );
+    if (!prepared.data) return NextResponse.json({ success: true });
+    // Disable application access first, since deleting Auth alone does not revoke an existing JWT.
+    const deleted = await db.auth.admin.deleteUser(id);
+    if (deleted.error && deleted.error.status !== 404)
+      return NextResponse.json(
+        {
+          error:
+            "Нэвтрэх эрх хаагдсан боловч аккаунтыг бүрэн устгаж чадсангүй. Дахин оролдоно уу.",
+          disabled: true,
+        },
+        { status: 503 },
+      );
+    return NextResponse.json({ success: true });
+  } catch {
+    return NextResponse.json(
+      { error: "Аккаунт устгаж чадсангүй." },
+      { status: 400 },
+    );
+  }
 }
 export async function POST(request: Request) {
   const actor = await authorizeTeacher(request, true);

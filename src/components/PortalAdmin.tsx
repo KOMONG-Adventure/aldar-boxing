@@ -14,6 +14,8 @@ export default function PortalAdmin() {
   const [students, setStudents] = useState<Student[]>([]),
     [accounts, setAccounts] = useState<Account[]>([]),
     [links, setLinks] = useState<StudentLink[]>([]),
+    [currentUserId, setCurrentUserId] = useState(""),
+    [deletingId, setDeletingId] = useState(""),
     [selected, setSelected] = useState<string[]>([]),
     [error, setError] = useState(""),
     [notice, setNotice] = useState(""),
@@ -27,6 +29,7 @@ export default function PortalAdmin() {
         setStudents(d.students);
         setAccounts(d.accounts);
         setLinks(d.links);
+        setCurrentUserId(d.currentUserId);
       })
       .catch((e) => setError(e.message));
   }, []);
@@ -58,7 +61,80 @@ export default function PortalAdmin() {
                   key={account.user_id}
                   className="rounded-2xl border border-zinc-800 bg-[var(--club-panel)] p-4"
                 >
-                  <h3 className="font-semibold">{account.name}</h3>
+                  <div className="flex items-center justify-between gap-3">
+                    <h3 className="font-semibold">{account.name}</h3>
+                    {account.user_id === currentUserId ? (
+                      <span className="text-xs text-zinc-400">Та</span>
+                    ) : (
+                      <button
+                        type="button"
+                        disabled={busy || !!deletingId}
+                        aria-label={account.name + " аккаунт устгах"}
+                        className="shrink-0 rounded-lg border border-red-500/30 px-3 py-2 text-xs text-red-400 disabled:opacity-40"
+                        onClick={async () => {
+                          if (
+                            !confirm(
+                              `"${account.name}" (${account.username}) аккаунтыг бүрмөсөн устгах уу? Нэвтрэх эрх болон аккаунтын холбоос устна. Сурагчдын бүртгэл хадгалагдана.`,
+                            )
+                          )
+                            return;
+                          setDeletingId(account.user_id);
+                          setError("");
+                          setNotice("");
+                          try {
+                            const response = await fetch(
+                              "/api/parent-accounts?id=" +
+                                encodeURIComponent(account.user_id),
+                              {
+                                method: "DELETE",
+                                headers: { "Content-Type": "application/json" },
+                                body: JSON.stringify({
+                                  confirmation: account.username,
+                                }),
+                              },
+                            );
+                            const result = await response.json();
+                            if (!response.ok) {
+                              if (result.disabled)
+                                setAccounts((previous) =>
+                                  previous.map((a) =>
+                                    a.user_id === account.user_id
+                                      ? { ...a, enabled: false }
+                                      : a,
+                                  ),
+                                );
+                              throw new Error(
+                                result.error || "Устгаж чадсангүй.",
+                              );
+                            }
+                            setAccounts((previous) =>
+                              previous.filter(
+                                (a) => a.user_id !== account.user_id,
+                              ),
+                            );
+                            setLinks((previous) =>
+                              previous.filter(
+                                (l) => l.parent_id !== account.user_id,
+                              ),
+                            );
+                            setNotice("Аккаунт устгагдлаа.");
+                          } catch (e) {
+                            setError(
+                              e instanceof Error
+                                ? e.message
+                                : "Холболтын алдаа.",
+                            );
+                          } finally {
+                            setDeletingId("");
+                          }
+                        }}
+                      >
+                        {deletingId === account.user_id
+                          ? "Устгаж байна…"
+                          : "Устгах"}
+                      </button>
+                    )}
+                  </div>
                   <p className="mt-1 text-xs text-zinc-400">
                     Нэвтрэх нэр: {account.username}
                     {!account.enabled && " · Идэвхгүй"}
