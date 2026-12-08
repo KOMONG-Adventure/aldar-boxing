@@ -3,7 +3,6 @@
 import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import AddMemberModal from "@/components/AddMemberModal";
-import RegistrationLink from "@/components/RegistrationLink";
 import TeacherControls from "@/components/TeacherControls";
 import UserInbox from "@/components/UserInbox";
 import AppearanceControl from "@/components/AppearanceControl";
@@ -256,7 +255,6 @@ export default function Home({ canManageFinance }: { canManageFinance: boolean }
         {/* --- ТАБ 2: ГИШҮҮДИЙН ЖАГСААЛТ --- */}
         {activeTab === "members" && (
           <div className="space-y-3">
-            <RegistrationLink />
             {/* Хайлт ба Экспорт */}
             <div className="flex gap-2 items-center">
               <div className="relative flex-1">
