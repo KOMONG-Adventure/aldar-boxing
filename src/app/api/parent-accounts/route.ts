@@ -1,0 +1,108 @@
+import { randomUUID } from "node:crypto";
+import { NextResponse } from "next/server";
+import { authorizeTeacher } from "@/lib/teacher-auth";
+import { getSupabaseAdmin } from "@/lib/supabase/server";
+export async function GET(request: Request) {
+  const actor = await authorizeTeacher(request, true);
+  if (actor instanceof NextResponse) return actor;
+  const db = getSupabaseAdmin();
+  const [parents, students, links] = await Promise.all([
+    db
+      .from("teacher_profiles")
+      .select("user_id,username,name")
+      .eq("role", "parent")
+      .order("name"),
+    db.from("students").select("id,name,last_name").order("name"),
+    db.from("student_parent_links").select("parent_id,student_id"),
+  ]);
+  if (parents.error || students.error || links.error)
+    return NextResponse.json(
+      { error: "Мэдээлэл татаж чадсангүй." },
+      { status: 503 },
+    );
+  return NextResponse.json(
+    { parents: parents.data, students: students.data, links: links.data },
+    { headers: { "Cache-Control": "no-store" } },
+  );
+}
+export async function POST(request: Request) {
+  const actor = await authorizeTeacher(request, true);
+  if (actor instanceof NextResponse) return actor;
+  try {
+    const body = await request.json();
+    const username =
+      typeof body.username === "string"
+        ? body.username.trim().toLowerCase()
+        : "";
+    if (
+      !/^[a-z0-9._-]{3,40}$/.test(username) ||
+      typeof body.password !== "string" ||
+      body.password.length < 10 ||
+      body.password.length > 128 ||
+      typeof body.name !== "string" ||
+      !body.name.trim() ||
+      body.name.length > 100 ||
+      !Array.isArray(body.studentIds) ||
+      body.studentIds.length < 1 ||
+      body.studentIds.length > 20 ||
+      body.studentIds.some((s: unknown) => typeof s !== "string")
+    )
+      return NextResponse.json(
+        {
+          error:
+            "Нэр, нэвтрэх нэр, 10-аас доошгүй тэмдэгттэй нууц үг оруулж хүүхдээ сонгоно уу.",
+        },
+        { status: 400 },
+      );
+    const db = getSupabaseAdmin();
+    const ids = [...new Set<string>(body.studentIds)];
+    const students = await db.from("students").select("id").in("id", ids);
+    if (students.error) throw students.error;
+    if (students.data.length !== ids.length)
+      return NextResponse.json(
+        { error: "Сонгосон хүүхэд олдсонгүй." },
+        { status: 400 },
+      );
+    const email = `${randomUUID()}@parents.aldar.invalid`;
+    const created = await db.auth.admin.createUser({
+      email,
+      password: body.password,
+      email_confirm: true,
+    });
+    if (created.error || !created.data.user)
+      return NextResponse.json(
+        { error: "Аккаунт үүсгэж чадсангүй. Нууц үгээ шалгана уу." },
+        { status: 400 },
+      );
+    const user = created.data.user.id;
+    const profile = await db
+      .from("teacher_profiles")
+      .insert({
+        user_id: user,
+        username,
+        name: body.name.trim(),
+        login_email: email,
+        role: "parent",
+      });
+    if (profile.error) {
+      await db.auth.admin.deleteUser(user);
+      return NextResponse.json(
+        { error: "Нэвтрэх нэр ашиглагдсан эсвэл бүртгэл хадгалагдсангүй." },
+        { status: 400 },
+      );
+    }
+    const links = await db
+      .from("student_parent_links")
+      .insert(ids.map((student_id) => ({ parent_id: user, student_id })));
+    if (links.error) {
+      await db.auth.admin.deleteUser(user);
+      throw links.error;
+    }
+    return NextResponse.json({ success: true }, { status: 201 });
+  } catch {
+    return NextResponse.json(
+      { error: "Аккаунт үүсгэж чадсангүй." },
+      { status: 400 },
+    );
+  }
+}

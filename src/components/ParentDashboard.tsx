@@ -1,0 +1,359 @@
+"use client";
+import { useEffect, useState } from "react";
+import TeacherControls from "./TeacherControls";
+import UserInbox from "./UserInbox";
+type Child = {
+  id: string;
+  name: string;
+  last_name: string;
+  phone: string;
+  birth_date: string;
+  gender: string;
+  weight: string;
+  height: string;
+  district: string;
+  address_detail: string;
+  avatarUrl: string;
+};
+type Att = {
+  id: string;
+  student_id: string;
+  date: string;
+  status: string;
+  check_in_time: string;
+  check_out_time: string | null;
+  sessions: { title: string } | null;
+};
+type Data = {
+  profile: { name: string; username: string };
+  children: Child[];
+  attendance: Att[];
+};
+const labels: Record<string, string> = {
+  last_name: "Овог",
+  name: "Нэр",
+  phone: "Утас",
+  birth_date: "Төрсөн өдөр",
+  gender: "Хүйс",
+  weight: "Жин (кг)",
+  height: "Өндөр (см)",
+  district: "Дүүрэг",
+  address_detail: "Хаяг",
+};
+export default function ParentDashboard() {
+  const [tab, setTab] = useState("children"),
+    [data, setData] = useState<Data | null>(null),
+    [error, setError] = useState(""),
+    [notice, setNotice] = useState(""),
+    [editing, setEditing] = useState<Child | null>(null),
+    [busy, setBusy] = useState(false);
+  async function load() {
+    const r = await fetch("/api/parent-portal", { cache: "no-store" });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error);
+    setData(d);
+  }
+  useEffect(() => {
+    let active = true;
+    async function poll() {
+      try {
+        const r = await fetch("/api/parent-portal", { cache: "no-store" });
+        const d = await r.json();
+        if (!r.ok) throw new Error(d.error);
+        if (active) setData(d);
+      } catch (e) {
+        if (active)
+          setError(e instanceof Error ? e.message : "Холболтын алдаа.");
+      }
+    }
+    void poll();
+    const timer = setInterval(() => {
+      if (document.visibilityState === "visible") void poll();
+    }, 30000);
+    return () => {
+      active = false;
+      clearInterval(timer);
+    };
+  }, []);
+  return (
+    <main className="min-h-screen bg-[var(--club-background)] p-4 text-white">
+      <div className="mx-auto max-w-2xl space-y-5">
+        <header className="flex items-center justify-between gap-3 border-b border-zinc-800 py-4">
+          <div>
+            <p className="text-xs tracking-widest text-zinc-400">
+              ALDAR BOXING CLUB
+            </p>
+            <h1 className="mt-1 text-xl font-bold">
+              {data?.profile.name || "Эцэг эхийн хэсэг"}
+            </h1>
+          </div>
+          <TeacherControls action="logout" />
+        </header>
+        <nav className="grid grid-cols-3 gap-2" aria-label="Эцэг эхийн цэс">
+          {[
+            ["children", "Хүүхдийн мэдээлэл"],
+            ["notifications", "Мэдэгдэл"],
+            ["settings", "Тохиргоо"],
+          ].map(([key, label]) => (
+            <button
+              key={key}
+              aria-current={tab === key ? "page" : undefined}
+              onClick={() => {
+                setTab(key);
+                setNotice("");
+                setError("");
+              }}
+              className={`min-h-12 rounded-xl border px-2 text-xs font-semibold ${tab === key ? "bg-white text-black border-white" : "border-zinc-700"}`}
+            >
+              {label}
+            </button>
+          ))}
+        </nav>
+        {error && <p role="alert">{error}</p>}
+        {notice && <p role="status">{notice}</p>}
+        <div hidden={tab !== "notifications"}>
+          <UserInbox />
+        </div>
+        {tab === "children" &&
+          (!data ? (
+            <p role="status">Уншиж байна…</p>
+          ) : (
+            <div className="space-y-4">
+              {!data.children.length && (
+                <p className="py-8 text-center text-zinc-400">
+                  Хүүхэд холбоогүй байна. Супер админтай холбогдоно уу.
+                </p>
+              )}
+              {data.children.map((child) => (
+                <article
+                  key={child.id}
+                  className="rounded-2xl border border-zinc-800 bg-[var(--club-panel)] p-4"
+                >
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="flex min-w-0 items-center gap-3">
+                      {child.avatarUrl && (
+                        <img
+                          src={child.avatarUrl}
+                          alt=""
+                          className="size-16 rounded-xl object-cover"
+                        />
+                      )}
+                      <h2 className="font-bold break-words">
+                        {child.last_name} {child.name}
+                      </h2>
+                    </div>
+                    <button
+                      className="text-sm underline"
+                      onClick={() => {
+                        setEditing({ ...child });
+                        setNotice("");
+                      }}
+                    >
+                      Засах
+                    </button>
+                  </div>
+                  <dl className="mt-4 grid grid-cols-2 gap-3 text-sm">
+                    {Object.entries(labels)
+                      .filter(([k]) => !["name", "last_name"].includes(k))
+                      .map(([key, label]) => (
+                        <div key={key}>
+                          <dt className="text-xs text-zinc-400">{label}</dt>
+                          <dd className="break-words">
+                            {child[key as keyof Child] || "—"}
+                          </dd>
+                        </div>
+                      ))}
+                  </dl>
+                  <h3 className="mt-5 border-t border-zinc-800 pt-4 text-sm font-bold">
+                    Ирсэн / явсан түүх
+                  </h3>
+                  <div className="mt-2 max-h-72 space-y-2 overflow-y-auto">
+                    {data.attendance
+                      .filter((a) => a.student_id === child.id)
+                      .map((a) => (
+                        <div
+                          key={a.id}
+                          className="rounded-xl bg-[var(--club-raised)] p-3 text-xs"
+                        >
+                          <p className="font-semibold">
+                            {a.date} · {a.sessions?.title}
+                          </p>
+                          <p className="mt-1">
+                            {a.status === "present"
+                              ? `Ирсэн ${a.check_in_time} · Явсан ${a.check_out_time || "Бүртгээгүй"}`
+                              : a.status === "sick"
+                                ? "Өвчтэй"
+                                : "Тасалсан"}
+                          </p>
+                        </div>
+                      ))}
+                    {!data.attendance.some(
+                      (a) => a.student_id === child.id,
+                    ) && (
+                      <p className="text-sm text-zinc-400">
+                        Ирцийн бүртгэл алга.
+                      </p>
+                    )}
+                  </div>
+                </article>
+              ))}
+              {editing && (
+                <form
+                  className="space-y-3 rounded-2xl border border-zinc-500 p-4"
+                  onSubmit={async (event) => {
+                    event.preventDefault();
+                    setBusy(true);
+                    setError("");
+                    try {
+                      const r = await fetch("/api/parent-portal", {
+                        method: "PATCH",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify(editing),
+                      });
+                      const d = await r.json();
+                      if (!r.ok) throw new Error(d.error);
+                      await load();
+                      setEditing(null);
+                      setNotice("Хүүхдийн мэдээлэл хадгалагдлаа.");
+                    } catch (e) {
+                      setError(e instanceof Error ? e.message : "Алдаа.");
+                    } finally {
+                      setBusy(false);
+                    }
+                  }}
+                >
+                  <h2 className="font-bold">Хүүхдийн мэдээлэл засах</h2>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    {Object.entries(labels).map(([key, label]) => (
+                      <label key={key} className="text-sm">
+                        {label}
+                        <input
+                          required={["name", "phone"].includes(key)}
+                          type={key === "birth_date" ? "date" : "text"}
+                          maxLength={250}
+                          value={editing[key as keyof Child] || ""}
+                          onChange={(e) =>
+                            setEditing({ ...editing, [key]: e.target.value })
+                          }
+                          className="mt-1 w-full rounded-xl border border-zinc-700 bg-[var(--club-background)] p-3"
+                        />
+                      </label>
+                    ))}
+                  </div>
+                  <div className="flex gap-3">
+                    <button
+                      disabled={busy}
+                      className="flex-1 rounded-xl bg-white p-3 font-bold text-black"
+                    >
+                      {busy ? "Хадгалж байна…" : "Хадгалах"}
+                    </button>
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => setEditing(null)}
+                    >
+                      Болих
+                    </button>
+                  </div>
+                </form>
+              )}
+            </div>
+          ))}
+        {tab === "settings" && data && (
+          <form
+            className="space-y-4 rounded-2xl border border-zinc-800 p-5"
+            onSubmit={async (event) => {
+              event.preventDefault();
+              const form = event.currentTarget;
+              const body = Object.fromEntries(new FormData(form));
+              setBusy(true);
+              setError("");
+              try {
+                const r = await fetch("/api/account-settings", {
+                  method: "PATCH",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify(body),
+                });
+                const d = await r.json();
+                if (!r.ok) throw new Error(d.error);
+                form.reset();
+                await load();
+                setNotice("Тохиргоо хадгалагдлаа.");
+              } catch (e) {
+                setError(e instanceof Error ? e.message : "Алдаа.");
+              } finally {
+                setBusy(false);
+              }
+            }}
+          >
+            <p className="text-sm text-zinc-400">
+              Нэвтрэх нэр: {data.profile.username}
+            </p>
+            <label className="block text-sm">
+              Таны нэр
+              <input
+                name="name"
+                required
+                maxLength={100}
+                defaultValue={data.profile.name}
+                className="mt-1 w-full rounded-xl border border-zinc-700 bg-[var(--club-background)] p-3"
+              />
+            </label>
+            <label className="block text-sm">
+              Одоогийн нууц үг
+              <input
+                name="currentPassword"
+                type="password"
+                autoComplete="current-password"
+                maxLength={128}
+                className="mt-1 w-full rounded-xl border border-zinc-700 bg-[var(--club-background)] p-3"
+              />
+            </label>
+            <label className="block text-sm">
+              Шинэ нууц үг
+              <input
+                name="newPassword"
+                type="password"
+                autoComplete="new-password"
+                minLength={10}
+                maxLength={128}
+                className="mt-1 w-full rounded-xl border border-zinc-700 bg-[var(--club-background)] p-3"
+              />
+            </label>
+            <button
+              disabled={busy}
+              className="w-full rounded-xl bg-white p-3 font-bold text-black"
+            >
+              {busy ? "Хадгалж байна…" : "Хадгалах"}
+            </button>
+            <button
+              type="button"
+              className="w-full rounded-xl border border-zinc-700 p-3 text-sm"
+              onClick={async () => {
+                if (typeof Notification === "undefined") {
+                  setNotice("Энэ хөтөч системийн мэдэгдэл дэмжихгүй.");
+                  return;
+                }
+                const permission = await Notification.requestPermission();
+                localStorage.setItem(
+                  "aldar-browser-notifications",
+                  String(permission === "granted"),
+                );
+                setNotice(
+                  permission === "granted"
+                    ? "Сайт нээлттэй үед мэдэгдэл харуулна."
+                    : "Мэдэгдлийг сайтын цэснээс харна.",
+                );
+              }}
+            >
+              Хөтчийн мэдэгдэл зөвшөөрөх
+            </button>
+            <p className="text-xs text-zinc-400">
+              Мэдэгдэл сайт нээлттэй үед шинэчлэгдэнэ. SMS илгээхгүй.
+            </p>
+          </form>
+        )}
+      </div>
+    </main>
+  );
+}

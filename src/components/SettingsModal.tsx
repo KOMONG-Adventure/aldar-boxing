@@ -170,6 +170,7 @@ export default function SettingsModal({ settings, onRefresh, disabled = false }:
             </form>
             <div className="mt-5 border-t border-zinc-800 pt-4">
               <TeacherControls action="invite" />
+              <a href="/admin-parents" className="mt-3 block rounded-2xl border border-zinc-700 p-3 text-sm font-semibold">Эцэг эхийн аккаунт / Мэдэгдэл илгээх</a>
             </div>
           </div>
         </div>

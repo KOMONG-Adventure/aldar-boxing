@@ -4,25 +4,11 @@ import { useEffect, useRef, useState } from "react";
 import { Palette } from "lucide-react";
 
 const accents = [
-  { id: "red", label: "Улаан", color: "#dc2626" },
-  { id: "blue", label: "Хөх", color: "#2563eb" },
-  { id: "green", label: "Ногоон", color: "#047857" },
-  { id: "purple", label: "Нил ягаан", color: "#7c3aed" },
-  { id: "cyan", label: "Цэнхэр", color: "#0e7490" },
-  { id: "teal", label: "Оюу", color: "#0f766e" },
-  { id: "amber", label: "Хув шар", color: "#a16207" },
-  { id: "orange", label: "Улбар шар", color: "#c2410c" },
-  { id: "pink", label: "Ягаан", color: "#be185d" },
-  { id: "indigo", label: "Индиго", color: "#4338ca" },
+  { id: "red", label: "Хар / Цагаан", color: "#ffffff" },
 ];
 const backgrounds = [
   { id: "white", label: "Цагаан", color: "#ffffff" },
   { id: "black", label: "Хар", color: "#09090b" },
-  { id: "slate", label: "Хөх саарал", color: "#0d1422" },
-  { id: "warm", label: "Дулаан саарал", color: "#171310" },
-  { id: "forest", label: "Ойн ногоон", color: "#101914" },
-  { id: "plum", label: "Чавга", color: "#181220" },
-  { id: "graphite", label: "Графит", color: "#161719" },
 ];
 
 const cards = [

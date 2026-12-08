@@ -96,6 +96,7 @@ export interface AttendanceRecord {
   memberName: string;
   date: string; // YYYY-MM-DD
   checkInTime: string; // HH:mm
+  checkOutTime?: string | null;
 }
 
 export interface AppNotification {

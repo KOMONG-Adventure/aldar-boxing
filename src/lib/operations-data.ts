@@ -25,6 +25,7 @@ export async function getAttendance(selection?: { sessionId: string; date: strin
           `${row.students?.last_name || ""} ${row.students?.name || ""}`.trim(),
         date: row.date,
         checkInTime: row.check_in_time,
+          checkOutTime: row.check_out_time,
       })),
     );
     if (data.length < 500) return records;

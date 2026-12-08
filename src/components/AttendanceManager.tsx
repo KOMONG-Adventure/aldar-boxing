@@ -92,7 +92,7 @@ export default function AttendanceManager({
 
   const isToday = selectedDate === todayStr && todayStr !== "";
 
-  const saveAttendance = async (memberIds: string[], status: AttendanceStatus | null, bulk = false) => {
+  const saveAttendance = async (memberIds: string[], status: AttendanceStatus | null, bulk = false, checkout = false) => {
     if (!currentSession || currentSlots.length === 0 || pendingAttendance || !memberIds.length) return;
     const sessionId = currentSession.id;
     const date = selectedDate;
@@ -102,7 +102,7 @@ export default function AttendanceManager({
       const response = await fetch("/api/attendance", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ sessionId, date, memberIds, action: status === null ? "REMOVE" : "SET", status }),
+        body: JSON.stringify({ sessionId, date, memberIds, action: checkout ? "CHECKOUT" : status === null ? "REMOVE" : "SET", status }),
       });
       const result = await response.json();
       if (!response.ok || !Array.isArray(result.records)) {
@@ -467,6 +467,7 @@ export default function AttendanceManager({
 
                     {/* Баруун тал: Ганц товшилтоор ИРЭЭГҮЙ / ИРСЭН болгох товч */}
                     <div className="flex items-center gap-2 shrink-0">
+                      {isAttended && attRecord && <button type="button" disabled={attendanceSaving || !isToday || !!attRecord.checkOutTime} onClick={()=>void saveAttendance([m.id],"present",false,true)} className="rounded-xl border border-zinc-600 px-2 py-2 text-xs disabled:opacity-50">{attRecord.checkOutTime ? "Явсан "+attRecord.checkOutTime : "Явсан"}</button>}
                       {isAttended && attRecord && (
                         <span className="text-[10px] text-emerald-400 font-mono hidden sm:inline">
                           🕒 {attRecord.checkInTime}

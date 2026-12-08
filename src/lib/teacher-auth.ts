@@ -50,7 +50,7 @@ export async function getTeacher(refresh = false) {
   return data;
 }
 
-export async function authorizeTeacher(request: Request, adminOnly = false) {
+export async function authorizeTeacher(request: Request, adminOnly = false, allowParent = false) {
   if (!["GET", "HEAD"].includes(request.method)) {
     const origin = request.headers.get("origin");
     if (origin && origin !== new URL(request.url).origin) {
@@ -67,6 +67,8 @@ export async function authorizeTeacher(request: Request, adminOnly = false) {
       { status: 401 },
     );
   }
+  if (teacher.role === "parent" && !allowParent)
+    return NextResponse.json({ error: "Багшийн эрх шаардлагатай." }, { status: 403 });
   if (adminOnly && teacher.role !== "super_admin") {
     return NextResponse.json({ error: "Супер админы эрх шаардлагатай." }, { status: 403 });
   }

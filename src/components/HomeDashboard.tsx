@@ -5,6 +5,7 @@ import Image from "next/image";
 import AddMemberModal from "@/components/AddMemberModal";
 import RegistrationLink from "@/components/RegistrationLink";
 import TeacherControls from "@/components/TeacherControls";
+import UserInbox from "@/components/UserInbox";
 import AppearanceControl from "@/components/AppearanceControl";
 import NotificationsModal from "@/components/NotificationsModal";
 import SettingsModal from "@/components/SettingsModal";
@@ -213,6 +214,7 @@ export default function Home({ canManageFinance }: { canManageFinance: boolean }
 
       {/* --- MAIN BODY --- */}
       <main className="club-content mx-auto w-full max-w-3xl space-y-5 px-4 pt-5 sm:px-6 lg:max-w-none lg:px-10 lg:pt-8">
+        <details className="rounded-2xl border border-zinc-800 p-4"><summary className="cursor-pointer text-sm font-semibold">Миний мэдэгдэл</summary><div className="mt-4"><UserInbox /></div></details>
         {memberLoadError && <p role="alert" className="rounded-2xl border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-300">{memberLoadError}</p>}
         
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800 pb-5">

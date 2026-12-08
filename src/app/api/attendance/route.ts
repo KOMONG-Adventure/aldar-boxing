@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { teacherAccess } from "@/lib/teacher-auth";
+import { teacherAccess, authorizeTeacher } from "@/lib/teacher-auth";
+import { notifyAttendance } from "@/lib/attendance-notifications";
 import { getAttendance } from "@/lib/operations-data";
 import { getSessions } from "@/lib/session-data";
 import { getSupabaseAdmin } from "@/lib/supabase/server";
@@ -29,8 +30,8 @@ export async function GET(request: Request) {
   }
 }
 export async function POST(request: Request) {
-  const denied = await teacherAccess(request);
-  if (denied) return denied;
+  const actor = await authorizeTeacher(request);
+  if (actor instanceof NextResponse) return actor;
   try {
     const body = await request.json();
     const ids = body.memberIds || [body.memberId];
@@ -42,7 +43,7 @@ export async function POST(request: Request) {
       ids.length < 1 ||
       ids.length > 100 ||
       ids.some((id) => typeof id !== "string") ||
-      !["CHECKIN", "REMOVE", "SET"].includes(body.action) ||
+      !["CHECKIN", "REMOVE", "SET", "CHECKOUT"].includes(body.action) ||
       (body.action !== "REMOVE" && !["present", "sick", "absent"].includes(status))
     ) {
       return NextResponse.json(
@@ -51,6 +52,14 @@ export async function POST(request: Request) {
       );
     }
     const memberIds = [...new Set<string>(ids)];
+    if (body.action === "CHECKOUT") {
+      if(memberIds.length!==1)return NextResponse.json({error:"Нэг сурагч сонгоно уу."},{status:400});
+      const result=await getSupabaseAdmin().rpc("checkout_training",{p_session:body.sessionId,p_student:memberIds[0],p_date:body.date});
+      if(result.error)throw result.error;
+      const records=await getAttendance({sessionId:body.sessionId,date:body.date,memberIds});
+      if(actor.role==="super_admin")await notifyAttendance(actor.user_id,records,true);
+      return NextResponse.json({success:true,records});
+    }
     const { error } = await getSupabaseAdmin().rpc("set_training_attendance_status", {
       p_session: body.sessionId,
       p_students: memberIds,
@@ -61,6 +70,7 @@ export async function POST(request: Request) {
     const records = status !== null
       ? await getAttendance({ sessionId: body.sessionId, date: body.date, memberIds })
       : [];
+    if(actor.role==="super_admin")await notifyAttendance(actor.user_id,records);
     return NextResponse.json({
       success: true,
       attended: status === "present",
