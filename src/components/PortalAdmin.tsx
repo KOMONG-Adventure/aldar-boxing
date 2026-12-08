@@ -2,10 +2,18 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 type Student = { id: string; name: string; last_name: string };
-type Parent = { user_id: string; name: string; username: string };
+type Account = {
+  user_id: string;
+  name: string;
+  username: string;
+  role: "super_admin" | "teacher" | "parent";
+  enabled: boolean;
+};
+type StudentLink = { parent_id: string; student_id: string };
 export default function PortalAdmin() {
   const [students, setStudents] = useState<Student[]>([]),
-    [parents, setParents] = useState<Parent[]>([]),
+    [accounts, setAccounts] = useState<Account[]>([]),
+    [links, setLinks] = useState<StudentLink[]>([]),
     [selected, setSelected] = useState<string[]>([]),
     [error, setError] = useState(""),
     [notice, setNotice] = useState(""),
@@ -17,7 +25,8 @@ export default function PortalAdmin() {
         const d = await r.json();
         if (!r.ok) throw new Error(d.error);
         setStudents(d.students);
-        setParents(d.parents);
+        setAccounts(d.accounts);
+        setLinks(d.links);
       })
       .catch((e) => setError(e.message));
   }, []);
@@ -29,9 +38,63 @@ export default function PortalAdmin() {
         <Link href="/" className="text-sm underline">
           ← Буцах
         </Link>
-        <h1 className="text-xl font-bold">Эцэг эх ба мэдэгдэл</h1>
+        <h1 className="text-xl font-bold">Бүртгэлтэй хүмүүс</h1>
         {error && <p role="alert">{error}</p>}
         {notice && <p role="status">{notice}</p>}
+        {(["super_admin", "teacher", "parent"] as const).map((role) => (
+          <section key={role} className="space-y-2">
+            <h2 className="font-bold">
+              {role === "super_admin"
+                ? "Супер админ"
+                : role === "teacher"
+                  ? "Багш"
+                  : "Эцэг эх"}{" "}
+              ({accounts.filter((a) => a.role === role).length})
+            </h2>
+            {accounts
+              .filter((a) => a.role === role)
+              .map((account) => (
+                <article
+                  key={account.user_id}
+                  className="rounded-2xl border border-zinc-800 bg-[var(--club-panel)] p-4"
+                >
+                  <h3 className="font-semibold">{account.name}</h3>
+                  <p className="mt-1 text-xs text-zinc-400">
+                    Нэвтрэх нэр: {account.username}
+                    {!account.enabled && " · Идэвхгүй"}
+                  </p>
+                  {role === "parent" && (
+                    <div className="mt-3 space-y-1 border-t border-zinc-800 pt-3 text-sm">
+                      <p className="text-xs text-zinc-400">Хүүхдүүд</p>
+                      {students
+                        .filter((student) =>
+                          links.some(
+                            (link) =>
+                              link.parent_id === account.user_id &&
+                              link.student_id === student.id,
+                          ),
+                        )
+                        .map((child) => (
+                          <p key={child.id}>
+                            {child.last_name} {child.name}
+                          </p>
+                        ))}
+                      {!links.some(
+                        (link) => link.parent_id === account.user_id,
+                      ) && (
+                        <p className="text-zinc-400">
+                          Хүүхэд бүртгээгүй байна.
+                        </p>
+                      )}
+                    </div>
+                  )}
+                </article>
+              ))}
+            {!accounts.some((a) => a.role === role) && (
+              <p className="text-sm text-zinc-400">Одоогоор бүртгэл алга.</p>
+            )}
+          </section>
+        ))}
         <form
           className="space-y-4 rounded-2xl border border-zinc-800 p-5"
           onSubmit={async (e) => {
@@ -58,7 +121,11 @@ export default function PortalAdmin() {
               );
               const list = await fetch("/api/parent-accounts");
               const data = await list.json();
-              if (list.ok) setParents(data.parents);
+              if (list.ok) {
+                setAccounts(data.accounts);
+                setLinks(data.links);
+                setStudents(data.students);
+              }
             } catch (e) {
               setError(e instanceof Error ? e.message : "Алдаа.");
             } finally {
@@ -140,19 +207,6 @@ export default function PortalAdmin() {
             {busy ? "Хүлээнэ үү…" : "Аккаунт үүсгэх"}
           </button>
         </form>
-        <section className="space-y-2">
-          <h2 className="font-bold">
-            Эцэг эхийн аккаунтууд ({parents.length})
-          </h2>
-          {parents.map((p) => (
-            <div
-              key={p.user_id}
-              className="rounded-xl border border-zinc-800 p-3 text-sm"
-            >
-              {p.name} · {p.username}
-            </div>
-          ))}
-        </section>
         <form
           className="space-y-3 rounded-2xl border border-zinc-800 p-5"
           onSubmit={async (e) => {

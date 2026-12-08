@@ -479,6 +479,7 @@ export default function Home({ canManageFinance }: { canManageFinance: boolean }
             <Icon size={20} /><span>{label}</span>
           </button>
         ))}
+        {canManageFinance && <button type="button" onClick={() => window.location.assign("/admin-parents")}><UserCheck size={20} /><span>Бүртгэлтэй хүмүүс</span></button>}
       </nav>
       {/* Сурагчийн дэлгэрэнгүй & QR Pass & Тулааны түүх модаль цонх */}
       {selectedMember && (

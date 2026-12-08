@@ -6,22 +6,26 @@ export async function GET(request: Request) {
   const actor = await authorizeTeacher(request, true);
   if (actor instanceof NextResponse) return actor;
   const db = getSupabaseAdmin();
-  const [parents, students, links] = await Promise.all([
+  const [accounts, students, links] = await Promise.all([
     db
       .from("teacher_profiles")
-      .select("user_id,username,name")
-      .eq("role", "parent")
+      .select("user_id,username,name,role,enabled")
       .order("name"),
     db.from("students").select("id,name,last_name").order("name"),
     db.from("student_parent_links").select("parent_id,student_id"),
   ]);
-  if (parents.error || students.error || links.error)
+  if (accounts.error || students.error || links.error)
     return NextResponse.json(
       { error: "Мэдээлэл татаж чадсангүй." },
       { status: 503 },
     );
   return NextResponse.json(
-    { parents: parents.data, students: students.data, links: links.data },
+    {
+      accounts: accounts.data,
+      parents: accounts.data.filter((a) => a.role === "parent"),
+      students: students.data,
+      links: links.data,
+    },
     { headers: { "Cache-Control": "no-store" } },
   );
 }
