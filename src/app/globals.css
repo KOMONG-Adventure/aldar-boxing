@@ -1,7 +1,5 @@
 @import "tailwindcss";
 
-/* Keep legacy and current interface colors within the monochrome palette. */
-html { filter: grayscale(1); }
 
 :root {
   --club-background: #09090b;

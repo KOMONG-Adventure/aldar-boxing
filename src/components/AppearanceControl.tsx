@@ -4,11 +4,12 @@ import { useEffect, useRef, useState } from "react";
 import { Palette } from "lucide-react";
 
 const accents = [
-  { id: "red", label: "Хар / Цагаан", color: "#ffffff" },
+  { id: "red", label: "Улаан", color: "#dc2626" },
+  { id: "blue", label: "Цэнхэр", color: "#2563eb" },
 ];
 const backgrounds = [
-  { id: "white", label: "Цагаан", color: "#ffffff" },
-  { id: "black", label: "Хар", color: "#09090b" },
+  { id: "black", label: "Улаан / Хар", color: "#dc2626", accent: "red" },
+  { id: "white", label: "Цагаан / Цэнхэр", color: "#2563eb", accent: "blue" },
 ];
 
 const cards = [
@@ -47,6 +48,7 @@ function applyMemberFields(fields: string[]) {
 }
 
 function applyAppearance(accent: string, background: string, card: string, registration: string, memberCard = document.documentElement.dataset.memberCard || "classic") {
+  accent = background === "white" ? "blue" : "red";
   document.documentElement.dataset.accent = accent;
   document.documentElement.dataset.surface = background;
   document.documentElement.dataset.card = card;
@@ -157,22 +159,12 @@ export default function AppearanceControl() {
           </button>
         )}</div>
       </fieldset>
-      <fieldset className="mb-5">
-        <legend className="mb-2 text-sm text-zinc-300">Үндсэн өнгө</legend>
-        <div className="grid grid-cols-2 gap-2">{accents.map(item =>
-          <button key={item.id} type="button" aria-pressed={accent === item.id}
-            className="appearance-option"
-            onClick={() => { setAccent(item.id); applyAppearance(item.id, background, card, registration); }}>
-            <span style={{ backgroundColor: item.color }} />{item.label}
-          </button>
-        )}</div>
-      </fieldset>
       <fieldset>
-        <legend className="mb-2 text-sm text-zinc-300">Дэвсгэр</legend>
+        <legend className="mb-2 text-sm text-zinc-300">Өнгөний хослол</legend>
         <div className="grid grid-cols-2 gap-2">{backgrounds.map(item =>
           <button key={item.id} type="button" aria-pressed={background === item.id}
             className="appearance-option"
-            onClick={() => { setBackground(item.id); applyAppearance(accent, item.id, card, registration); }}>
+            onClick={() => { setBackground(item.id); setAccent(item.accent); applyAppearance(item.accent, item.id, card, registration); }}>
             <span style={{ backgroundColor: item.color }} />{item.label}
           </button>
         )}</div>
