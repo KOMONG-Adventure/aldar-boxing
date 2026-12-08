@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import TeacherControls from "./TeacherControls";
 import UserInbox from "./UserInbox";
+import AddMemberModal from "./AddMemberModal";
 type Child = {
   id: string;
   name: string;
@@ -46,7 +47,8 @@ export default function ParentDashboard() {
     [error, setError] = useState(""),
     [notice, setNotice] = useState(""),
     [editing, setEditing] = useState<Child | null>(null),
-    [busy, setBusy] = useState(false);
+    [busy, setBusy] = useState(false),
+    [adding, setAdding] = useState(false);
   async function load() {
     const r = await fetch("/api/parent-portal", { cache: "no-store" });
     const d = await r.json();
@@ -119,9 +121,37 @@ export default function ParentDashboard() {
             <p role="status">Уншиж байна…</p>
           ) : (
             <div className="space-y-4">
+              <button
+                type="button"
+                onClick={() => {
+                  setAdding(!adding);
+                  setError("");
+                  setNotice("");
+                }}
+                className="w-full rounded-xl bg-red-600 p-3 font-bold text-white"
+              >
+                {adding ? "Буцах" : "+ Хүүхэд бүртгүүлэх"}
+              </button>
+              {adding && (
+                <AddMemberModal
+                  publicRegistration
+                  parentRegistration
+                  onMemberAdded={() => {
+                    setAdding(false);
+                    setNotice(
+                      "Хүүхэд амжилттай бүртгэгдэж, таны аккаунттай холбогдлоо.",
+                    );
+                    load().catch(() =>
+                      setError(
+                        "Жагсаалтыг шинэчлэхийн тулд хуудсыг дахин нээнэ үү.",
+                      ),
+                    );
+                  }}
+                />
+              )}
               {!data.children.length && (
                 <p className="py-8 text-center text-zinc-400">
-                  Хүүхэд холбоогүй байна. Супер админтай холбогдоно уу.
+                  Хүүхэд бүртгээгүй байна. «Хүүхэд бүртгүүлэх» товчоор нэмнэ үү.
                 </p>
               )}
               {data.children.map((child) => (

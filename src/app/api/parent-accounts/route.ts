@@ -30,6 +30,7 @@ export async function POST(request: Request) {
   if (actor instanceof NextResponse) return actor;
   try {
     const body = await request.json();
+    if (body.studentIds === undefined) body.studentIds = [];
     const username =
       typeof body.username === "string"
         ? body.username.trim().toLowerCase()
@@ -43,20 +44,21 @@ export async function POST(request: Request) {
       !body.name.trim() ||
       body.name.length > 100 ||
       !Array.isArray(body.studentIds) ||
-      body.studentIds.length < 1 ||
       body.studentIds.length > 20 ||
       body.studentIds.some((s: unknown) => typeof s !== "string")
     )
       return NextResponse.json(
         {
           error:
-            "Нэр, нэвтрэх нэр, 10-аас доошгүй тэмдэгттэй нууц үг оруулж хүүхдээ сонгоно уу.",
+            "Нэр, нэвтрэх нэр, 10-аас доошгүй тэмдэгттэй нууц үг оруулна уу.",
         },
         { status: 400 },
       );
     const db = getSupabaseAdmin();
     const ids = [...new Set<string>(body.studentIds)];
-    const students = await db.from("students").select("id").in("id", ids);
+    const students = ids.length
+      ? await db.from("students").select("id").in("id", ids)
+      : { data: [], error: null };
     if (students.error) throw students.error;
     if (students.data.length !== ids.length)
       return NextResponse.json(
@@ -75,15 +77,13 @@ export async function POST(request: Request) {
         { status: 400 },
       );
     const user = created.data.user.id;
-    const profile = await db
-      .from("teacher_profiles")
-      .insert({
-        user_id: user,
-        username,
-        name: body.name.trim(),
-        login_email: email,
-        role: "parent",
-      });
+    const profile = await db.from("teacher_profiles").insert({
+      user_id: user,
+      username,
+      name: body.name.trim(),
+      login_email: email,
+      role: "parent",
+    });
     if (profile.error) {
       await db.auth.admin.deleteUser(user);
       return NextResponse.json(
@@ -91,9 +91,11 @@ export async function POST(request: Request) {
         { status: 400 },
       );
     }
-    const links = await db
-      .from("student_parent_links")
-      .insert(ids.map((student_id) => ({ parent_id: user, student_id })));
+    const links = ids.length
+      ? await db
+          .from("student_parent_links")
+          .insert(ids.map((student_id) => ({ parent_id: user, student_id })))
+      : { error: null };
     if (links.error) {
       await db.auth.admin.deleteUser(user);
       throw links.error;

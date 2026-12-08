@@ -57,7 +57,7 @@ export async function getStudentAppData(): Promise<AppData> {
   return local;
 }
 
-export async function saveStudentAppData(data: AppData, registrationOnly = false): Promise<void> {
+export async function saveStudentAppData(data: AppData, registrationOnly = false, parentId?: string): Promise<void> {
   if (!registrationOnly) {
     throw new Error("Энэ хэсгийн хадгалалт дараагийн үе шатанд холбогдоно.");
   }
@@ -95,10 +95,16 @@ export async function saveStudentAppData(data: AppData, registrationOnly = false
     if (before && Object.keys(changes).length === 0) continue;
     const result = before
       ? await client.from("students").update({ ...changes, updated_at: new Date().toISOString() }).eq("id", member.id).select("id").single()
-      : await client.from("students").insert(row).select("id").single();
+      : parentId
+        ? await client.rpc("register_parent_student", { p_parent: parentId, p_row: row })
+        : await client.from("students").insert(row).select("id").single();
     if (result.error) {
       if (uploadedPath) await bucket.remove([uploadedPath]);
       throw new Error(`Сурагчийн бүртгэл хадгалах боломжгүй: ${result.error.message}`);
+    }
+    if (!before && parentId && result.data === false) {
+      if (uploadedPath) await bucket.remove([uploadedPath]);
+      continue;
     }
     if (before?.avatar_path && before.avatar_path !== avatarPath) {
       const { error } = await bucket.remove([before.avatar_path]);
@@ -126,9 +132,9 @@ export function saveMemberRegistration(data: AppData) {
   return saveStudentAppData(data, true);
 }
 
-export async function createPublicRegistration(member: Member) {
+export async function createPublicRegistration(member: Member, parentId?: string) {
   const data = getDbData();
   data.members = [member];
   snapshots.set(data, { rows: new Map(), avatars: new Map() });
-  await saveMemberRegistration(data);
+  await saveStudentAppData(data, true, parentId);
 }

@@ -96,7 +96,7 @@ export default function PortalAdmin() {
           </label>
           <fieldset>
             <legend className="text-sm font-semibold">
-              Хүүхэд холбох ({selected.length})
+              Бүртгэлтэй хүүхэд холбох · заавал биш ({selected.length})
             </legend>
             <input
               aria-label="Хүүхэд хайх"
@@ -134,7 +134,7 @@ export default function PortalAdmin() {
             </div>
           </fieldset>
           <button
-            disabled={busy || !selected.length}
+            disabled={busy}
             className="w-full rounded-xl bg-white p-3 font-bold text-black disabled:opacity-40"
           >
             {busy ? "Хүлээнэ үү…" : "Аккаунт үүсгэх"}
