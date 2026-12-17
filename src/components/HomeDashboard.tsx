@@ -18,7 +18,7 @@ import {
   Users, Calendar, CreditCard, Search,
   Trash2, CheckCircle2, AlertCircle, Clock,
   RefreshCw, ChevronRight, UserCheck,
-  FileSpreadsheet, QrCode, DollarSign, Trophy
+  Phone, FileSpreadsheet, QrCode, DollarSign, Trophy
 } from "lucide-react";
 import { Member, SessionItem, AttendanceRecord, AppNotification, AppSettings, FinancialLog } from "@/lib/db";
 
@@ -186,7 +186,7 @@ export default function Home({ canManageFinance }: { canManageFinance: boolean }
             </div>
           </div>
 
-          <div className="flex shrink-0 items-center gap-0 sm:gap-2">
+          <div className="club-tools flex shrink-0 items-center gap-0 sm:gap-2">
             <AppearanceControl />
             {canManageFinance && <TeacherControls action="invite" compact />}
             <TeacherControls action="logout" />
@@ -216,25 +216,26 @@ export default function Home({ canManageFinance }: { canManageFinance: boolean }
         <details className="rounded-2xl border border-zinc-800 p-4"><summary className="cursor-pointer text-sm font-semibold">Миний мэдэгдэл</summary><div className="mt-4"><UserInbox /></div></details>
         {memberLoadError && <p role="alert" className="rounded-2xl border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-300">{memberLoadError}</p>}
         
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800 pb-5">
+        <div className="club-heading flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
             {{ members: "Сурагчид", schedule: "Хуваарь ба ирц", billing: "Төлбөрийн хяналт", finance: "Санхүү" }[activeTab]}
           </h2>
           {activeTab === "members" && <AddMemberModal canManageFinance={canManageFinance} onMemberAdded={fetchAllData} />}
         </div>
         {activeTab === "members" && (
-          <dl className="grid grid-cols-3 overflow-hidden rounded-2xl border border-zinc-800 bg-[var(--club-panel)] divide-x divide-zinc-800">
-            {[
-              ["Нийт сурагч", members.length, "text-white"],
-              ["Төлсөн", paidCount, "text-emerald-400"],
-              ["Төлөөгүй", unpaidCount, "text-amber-300"],
-            ].map(([label, count, color]) => (
-              <div key={label} className="p-3 sm:p-5">
-                <dt className="text-xs text-zinc-400">{label}</dt>
-                <dd className={`mt-2 text-2xl font-semibold tabular-nums sm:text-3xl ${color}`}>{loading ? "—" : count}</dd>
-              </div>
+          <div className="payment-segments" role="group" aria-label="Төлбөрөөр шүүх">
+            {([
+              ["all","Нийт сурагч",members.length],
+              ["paid","Төлсөн",paidCount],
+              ["unpaid","Төлөөгүй",unpaidCount],
+            ] as const).map(([key,label,count]) => (
+              <button key={key} type="button" data-filter={key} aria-pressed={filterPayment === key}
+                onClick={() => setFilterPayment(key)}>
+                <span>{label}</span>
+                <strong>{loading ? "—" : count}</strong>
+              </button>
             ))}
-          </dl>
+          </div>
         )}
         {/* --- ТАБ 1: ХУВААРЬ & ИРЦИЙН ШИНЭЧЛЭГДСЭН СИСТЕМ --- */}
         {activeTab === "schedule" && (
@@ -255,68 +256,31 @@ export default function Home({ canManageFinance }: { canManageFinance: boolean }
         {/* --- ТАБ 2: ГИШҮҮДИЙН ЖАГСААЛТ --- */}
         {activeTab === "members" && (
           <div className="space-y-3">
-            {/* Хайлт ба Экспорт */}
-            <div className="flex gap-2 items-center">
-              <div className="relative flex-1">
-                <Search className="absolute left-3.5 top-3 text-zinc-500" size={16} />
-                <input
-                  type="text"
-                  placeholder="Овог, нэр эсвэл утсаар хайх..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full bg-[var(--club-panel)] border border-zinc-800 rounded-2xl py-2.5 pl-10 pr-3 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-red-500"
-                />
+            <div className="directory-tools">
+              <div className="relative min-w-0">
+                <Search aria-hidden size={17} />
+                <input type="search" aria-label="Сурагч хайх" placeholder="Нэр, утсаар хайх" value={searchQuery}
+                  onChange={e => setSearchQuery(e.target.value)} />
               </div>
-              
-              <button
-                onClick={exportToExcel}
-                title="Excel татах"
-                className="px-3 py-2.5 bg-[var(--club-raised)] hover:bg-zinc-800 border border-zinc-700/80 rounded-2xl text-xs font-semibold text-zinc-300 flex items-center gap-1.5 transition shrink-0"
-              >
-                <FileSpreadsheet size={16} className="text-emerald-400" />
-                <span className="hidden sm:inline">Excel</span>
-              </button>
-            </div>
-
-            {/* Шүүлтүүр */}
-            <div className="flex gap-2 overflow-x-auto pb-1 text-xs no-scrollbar">
-              <button
-                onClick={() => setFilterPayment("all")}
-                className={`px-3 py-1.5 rounded-xl border transition shrink-0 ${
-                  filterPayment === "all" ? "bg-zinc-800 border-zinc-600 text-white font-bold" : "bg-[var(--club-panel)] border-zinc-800 text-zinc-400"
-                }`}
-              >
-                Бүгд ({members.length})
-              </button>
-              <button
-                onClick={() => setFilterPayment("paid")}
-                className={`px-3 py-1.5 rounded-xl border transition shrink-0 ${
-                  filterPayment === "paid" ? "bg-emerald-500/20 border-emerald-500 text-emerald-400 font-bold" : "bg-[var(--club-panel)] border-zinc-800 text-zinc-400"
-                }`}
-              >
-                Төлсөн ({paidCount})
-              </button>
-              <button
-                onClick={() => setFilterPayment("unpaid")}
-                className={`px-3 py-1.5 rounded-xl border transition shrink-0 ${
-                  filterPayment === "unpaid" ? "bg-red-500/20 border-red-500 text-red-400 font-bold" : "bg-[var(--club-panel)] border-zinc-800 text-zinc-400"
-                }`}
-              >
-                Төлөөгүй ({unpaidCount})
-              </button>
-
-              <select
-                value={filterLevel}
-                onChange={(e) => setFilterLevel(e.target.value)}
-                className="bg-[var(--club-panel)] border border-zinc-800 rounded-xl px-2.5 py-1 text-xs text-zinc-300 focus:outline-none focus:border-red-500 shrink-0"
-              >
+              <select aria-label="Түвшнээр шүүх" value={filterLevel} onChange={e => setFilterLevel(e.target.value)}>
                 <option value="all">Бүх түвшин</option>
-                <option value="Beginner">Beginner</option>
-                <option value="Intermediate">Intermediate</option>
-                <option value="Advanced">Advanced</option>
-                <option value="Fighter">Fighter</option>
+                <option value="Beginner">Анхан</option>
+                <option value="Intermediate">Дунд</option>
+                <option value="Advanced">Ахисан</option>
+                <option value="Fighter">Тамирчин</option>
               </select>
+              <button type="button" onClick={exportToExcel} title="Excel татах" aria-label="Excel татах">
+                <FileSpreadsheet size={19} />
+              </button>
             </div>
+            {(searchQuery || filterLevel !== "all" || filterPayment !== "all") && (
+              <div className="flex items-center justify-between px-2 text-sm text-zinc-300">
+                <span role="status">{filteredMembers.length} сурагч</span>
+                <button className="py-2 font-semibold text-red-400" onClick={() => {
+                  setSearchQuery(""); setFilterLevel("all"); setFilterPayment("all");
+                }}>Шүүлтүүр арилгах</button>
+              </div>
+            )}
 
             {/* Гишүүдийн жагсаалт */}
             <div className="space-y-2">
@@ -363,11 +327,11 @@ export default function Home({ canManageFinance }: { canManageFinance: boolean }
                               {m.lastName ? `${m.lastName} ` : ""}{m.name}
                             </span>
                             <span className="text-[10px] px-2 py-0.5 rounded-full bg-zinc-800 text-zinc-300 font-medium">
-                              {m.level}
+                              {{Beginner:"Анхан", Intermediate:"Дунд", Advanced:"Ахисан", Fighter:"Тамирчин"}[m.level] || m.level}
                             </span>
                           </div>
                           <div className="text-xs text-zinc-400 mt-0.5 flex items-center gap-2">
-                            <span>📞 {m.phone}</span>
+                            <span><Phone className="inline-block" size={12} /> {m.phone}</span>
                             <span>•</span>
                             <span className="text-zinc-400">{attendanceCounts.get(m.id) ?? 0} удаа ирсэн</span>
                             {fights.length > 0 && (
@@ -397,7 +361,7 @@ export default function Home({ canManageFinance }: { canManageFinance: boolean }
                         <button
                           onClick={() => { setMemberTab("card"); setSelectedMember(m); }}
                           className="p-1.5 bg-zinc-800/70 hover:bg-zinc-700 text-zinc-300 hover:text-white rounded-xl border border-zinc-700/50 transition"
-                          title="QR Үнэмлэх & Тулааны түүх"
+                          title="QR үнэмлэх, тулааны түүх"
                         >
                           <QrCode size={15} />
                         </button>
@@ -431,8 +395,8 @@ export default function Home({ canManageFinance }: { canManageFinance: boolean }
                             {paymentState.daysLeft === 0 ? "Өнөөдөр дуусна" : `${paymentState.daysLeft} хоног үлдсэн`} · {m.expireDate}
                           </span>
                         )}
-                        {lastExpiry && <span className="text-right text-[10px] text-zinc-400">Дууссан огноо {lastExpiry}</span>}
-                        {canManageFinance && !isPaid && <span className="text-right text-[10px] text-zinc-400">Дараагийн хураах өдөр {nextDue}</span>}
+                        {lastExpiry && <span className="text-right text-[10px] text-zinc-400">{lastExpiry}-нд дууссан</span>}
+                        {canManageFinance && !isPaid && <span className="text-right text-[10px] text-zinc-400">Дараагийн төлбөр {nextDue}</span>}
                         </div>
                         
                         {canManageFinance && <button
@@ -471,7 +435,7 @@ export default function Home({ canManageFinance }: { canManageFinance: boolean }
       <nav aria-label="Үндсэн цэс" className="club-navigation">
         {([
           { id: "members", label: "Сурагчид", icon: Users, admin: false },
-          { id: "schedule", label: "Хуваарь ба ирц", icon: Calendar, admin: false },
+          { id: "schedule", label: "Ирц", icon: Calendar, admin: false },
           { id: "billing", label: "Төлбөр", icon: CreditCard, admin: true },
           { id: "finance", label: "Санхүү", icon: DollarSign, admin: true },
         ] as const).filter(item => !item.admin || canManageFinance).map(({ id, label, icon: Icon }) => (
@@ -479,7 +443,7 @@ export default function Home({ canManageFinance }: { canManageFinance: boolean }
             <Icon size={20} /><span>{label}</span>
           </button>
         ))}
-        {canManageFinance && <button type="button" onClick={() => window.location.assign("/admin-parents")}><UserCheck size={20} /><span>Бүртгэлтэй хүмүүс</span></button>}
+        {canManageFinance && <button type="button" aria-label="Бүртгэлтэй хүмүүс" onClick={() => window.location.assign("/admin-parents")}><UserCheck size={20} /><span>Хүмүүс</span></button>}
       </nav>
       {/* Сурагчийн дэлгэрэнгүй & QR Pass & Тулааны түүх модаль цонх */}
       {selectedMember && (

@@ -43,9 +43,7 @@
   }
   header button { min-height: 40px; min-width: 40px; }
   .club-content > details { padding: .85rem 1.1rem; }
-  .club-content > dl > div { border-color: var(--rim); }
-  .club-content > dl dd { letter-spacing: -.045em; }
-  .club-content > dl dt { font-weight: 500; }
+  .payment-segments strong { font-variant-numeric: tabular-nums; }
   .club-content h2, main h1 { letter-spacing: -.035em; }
   main.grid > form { padding: clamp(1.3rem,5vw,2rem); border-radius: 30px; }
   main.grid > form h1 { font-size: 1.85rem; margin-block: 1.5rem; }
@@ -89,12 +87,114 @@
     header.sticky > div > div:first-child img { width: 34px; height: 34px; }
     header.sticky { padding-block: 8px; }
     .club-content { padding-inline: 12px; }
-    .club-content > dl > div { padding-inline: 10px; }
-    .club-content > dl dt { font-size: 11px; }
     .member-list-card .member-list-footer { width: 100%; flex-wrap: wrap; }
     :is(input:not([type=checkbox],[type=radio]),select,textarea):focus { font-size: 16px; }
   }
   @media (prefers-reduced-transparency:reduce) {
     :root, :root[data-surface=white] { --glass: var(--club-panel); --glint: transparent; }
+  }
+}
+
+@media screen {
+  :root {
+    --wash: radial-gradient(ellipse 78% 46% at 97% -5%, #8b172b, transparent 85%),
+      radial-gradient(ellipse 78% 52% at -15% 49%, #452132, transparent 86%),
+      radial-gradient(ellipse 62% 35% at 92% 100%, #311827, transparent 90%), #0b0b11;
+    --lens: rgb(36 34 42 / .52);
+    --edge: rgb(255 255 255 / .19);
+    --shine: rgb(255 255 255 / .26);
+    --inset: rgb(255 255 255 / .075);
+    --floating: rgb(29 27 34 / .8);
+    --ink: #fff;
+  }
+  :root[data-surface="white"] {
+    --lens: rgb(255 255 255 / .52);
+    --edge: rgb(255 255 255 / .85);
+    --shine: white;
+    --inset: rgb(59 108 178 / .08);
+    --floating: rgb(245 250 255 / .85);
+    --ink: #101b30;
+  }
+  body > div > header.sticky { background: var(--floating); border-radius: 0; border: 0; }
+  .club-content { padding-top: 1rem; }
+  .club-content > details { border: 0; box-shadow: none; background: none; backdrop-filter: none; padding: 0 .35rem; }
+  .club-content > details summary { font-weight: 500; color: var(--color-zinc-300); font-size: .8125rem; }
+  .club-content > details[open] { background: var(--glass); padding: 1rem; }
+  .club-heading h2 { font-size: clamp(1.65rem, 5vw, 2.2rem); font-weight: 750; }
+  .club-heading > button, main.grid > form > button { min-height: 44px; border-radius: 999px; }
+  .payment-segments, .club-navigation, .member-list-card, .club-tools,
+  .directory-tools > *, main.grid > form, main article.rounded-2xl,
+  .registration-panel, dialog[aria-labelledby="appearance-title"] {
+    background: linear-gradient(127deg,var(--glint),transparent 40%,var(--inset) 115%),var(--lens);
+    border: 1px solid var(--edge);
+    box-shadow: inset 0 1px 0 var(--shine), inset 0 -1px 0 var(--inset), var(--depth);
+    -webkit-backdrop-filter: blur(26px) saturate(165%);
+    backdrop-filter: blur(26px) saturate(165%);
+  }
+  .club-tools { padding: 3px; border-radius: 999px; gap: 2px; }
+  .club-tools > button { color: var(--ink); background: transparent; border: 0; border-radius: 50%; display: grid; place-items: center; }
+  .club-tools > button:hover { background: var(--inset); }
+  .payment-segments { display: grid; grid-template-columns: repeat(3,1fr); border-radius: 27px; padding: 5px; gap: 4px; }
+  .payment-segments button { padding: 12px 14px; border-radius: 22px; text-align: left; color: var(--color-zinc-300); }
+  .payment-segments button span { display: flex; gap: 6px; align-items: center; font-size: .8rem; font-weight: 500; }
+  .payment-segments button:not([data-filter="all"]) span::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #f5a524; }
+  .payment-segments [data-filter="paid"] span::before { background: #12bb88 !important; }
+  .payment-segments strong { display: block; font-size: 1.85rem; color: var(--ink); letter-spacing: -.04em; line-height: 1.2; margin-top: 7px; }
+  .payment-segments [aria-pressed=true], .club-navigation button[aria-current=page] {
+    background: linear-gradient(155deg,color-mix(in srgb,var(--color-red-500) 32%,var(--inset)),var(--inset));
+    box-shadow: inset 0 1px 1px var(--shine), inset 0 0 0 1px var(--rim), 0 3px 10px #0001;
+    color: var(--ink);
+  }
+  .directory-tools { display: grid; grid-template-columns: minmax(0,1fr) auto 44px; gap: 8px; }
+  .directory-tools > * { border-radius: 22px; color: var(--ink); height: 44px; }
+  .directory-tools input { width: 100%; height: 100%; padding: 0 10px 0 36px; background: none; font-size: .875rem; border-radius: inherit; }
+  .directory-tools input::placeholder { color: var(--color-zinc-400); }
+  .directory-tools div svg { position: absolute; top: 13px; left: 13px; color: var(--color-zinc-400); }
+  .directory-tools select { padding: 0 9px; font-size: .8rem; font-weight: 500; }
+  .directory-tools option { background: var(--club-panel); }
+  .directory-tools button { display: grid; place-items: center; }
+  .member-list-card { border-radius: 26px; padding: 17px; }
+  .member-list-identity .text-xs { flex-wrap: wrap; gap: 6px; }
+  .member-list-actions > button { display: grid; place-items: center; height: 40px; width: 40px; border-radius: 50%; color: var(--color-zinc-300); }
+  .member-list-actions > button svg { width: 18px; height: 18px; }
+  .member-list-actions > div span { font-size: .72rem; }
+  .member-list-actions > div button { border-radius: 999px; }
+  .club-navigation { background-color: var(--floating); }
+  .club-navigation button { transition: background-color .2s, transform .2s; }
+  button { cursor: pointer; touch-action: manipulation; }
+  button:disabled { cursor: default; }
+  @media (prefers-reduced-motion:no-preference) {
+    button:enabled:active { transform: scale(.96); }
+    @keyframes glass-in { from {opacity:0; transform:translateY(6px)} to {opacity:1; transform:translateY(0)} }
+    .registration-panel, dialog[open], .club-heading { animation: glass-in .24s ease-out; }
+  }
+  @media (max-width:1023px) {
+    .club-navigation { border-radius: 37px; padding: 5px; max-width: 580px; margin-inline: auto; }
+    .club-navigation button { border-radius: 30px; font-size: 11px; min-height: 55px; font-weight: 550; }
+    .club-navigation button svg { width: 21px; height: 21px; }
+  }
+  @media (max-width:640px) {
+    .member-list-card .member-list-actions { width: 100%; padding-top: 12px; border-top: 1px solid var(--rim); gap: 10px; }
+    .member-list-actions > div { flex: 1; align-items: flex-start; }
+    .member-list-actions > div span { text-align: left; }
+    .member-list-card .member-list-details { flex-basis: 100%; font-size: 12px; }
+    .payment-segments button { padding: 11px 9px; }
+    .payment-segments button span { font-size: .75rem; }
+    .club-content > * { margin-block-end: 16px; }
+    header.sticky > div > div:first-child { flex-basis: 100%; }
+    header.sticky > div > .club-tools { width: 100%; justify-content: space-around; }
+    body > div > header.sticky { background: transparent; position: static; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; padding: 14px 13px 0; }
+    .club-tools > button { width: 43px; height: 42px; }
+    .club-tools > button svg { width: 19px; height: 19px; }
+  }
+  @media (max-width:360px) {
+    .directory-tools { gap: 4px; }
+    .directory-tools select { padding: 0 4px; }
+    .directory-tools input { font-size: 12px; }
+    .payment-segments button { padding-inline: 5px; }
+    .payment-segments button span, .club-navigation button { font-size: 10px; }
+  }
+  @media (prefers-reduced-transparency:reduce) {
+    :root, :root[data-surface=white] { --lens: var(--club-panel); --floating: var(--club-panel); }
   }
 }
