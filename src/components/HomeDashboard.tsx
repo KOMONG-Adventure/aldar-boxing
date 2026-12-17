@@ -322,7 +322,7 @@ export default function Home({ canManageFinance }: { canManageFinance: boolean }
             <div className="space-y-2">
               {filteredMembers.length === 0 ? (
                 <div className="text-center py-12 bg-[var(--club-panel)] rounded-3xl border border-zinc-800/80 text-zinc-500 text-xs">
-                  Сурагч олдсонгүй. Дээрх <b className="text-red-500">+ Шинэ гишүүн</b> товчоор шинээр нэмнэ үү.
+                  {loading ? "Сурагчдын мэдээллийг татаж байна…" : members.length ? "Тохирох сурагч олдсонгүй. Хайлт, шүүлтүүрээ шалгана уу." : "Сурагч бүртгээгүй байна. «Сурагч нэмэх» товчоор бүртгэнэ үү."}
                 </div>
               ) : (
                 filteredMembers.map((m) => {
@@ -369,7 +369,7 @@ export default function Home({ canManageFinance }: { canManageFinance: boolean }
                           <div className="text-xs text-zinc-400 mt-0.5 flex items-center gap-2">
                             <span>📞 {m.phone}</span>
                             <span>•</span>
-                            <span className="text-zinc-500">Нийт ирц: {attendanceCounts.get(m.id) ?? 0}</span>
+                            <span className="text-zinc-400">{attendanceCounts.get(m.id) ?? 0} удаа ирсэн</span>
                             {fights.length > 0 && (
                               <span className="text-[10px] bg-amber-500/15 text-amber-400 px-1.5 py-0.5 rounded font-bold">
                                 🏆 {wins}W - {losses}L

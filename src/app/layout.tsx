@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import "./glass.css";
 import { RestoreAppearance } from "@/components/AppearanceControl";
 
 const geistSans = Geist({

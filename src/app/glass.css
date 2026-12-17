@@ -1,0 +1,100 @@
+@media screen {
+  :root {
+    --glass: rgb(29 28 36 / .69);
+    --rim: rgb(255 255 255 / .14);
+    --glint: rgb(255 255 255 / .11);
+    --depth: 0 12px 34px rgb(0 0 0 / .18);
+    --wash: radial-gradient(ellipse 75% 56% at 0% 0%, #671830 0%, transparent 80%),
+      radial-gradient(ellipse 65% 54% at 100% 45%, #352139, transparent 82%),
+      linear-gradient(150deg,#15121b,#09090e 72%);
+  }
+  :root[data-surface="white"] {
+    --glass: rgb(255 255 255 / .72);
+    --rim: rgb(79 117 171 / .21);
+    --glint: white;
+    --depth: 0 10px 32px rgb(43 83 142 / .09);
+    --wash: radial-gradient(ellipse 80% 61% at 0 0,#b9dcff,transparent 83%),
+      radial-gradient(ellipse 68% 62% at 100% 54%,#d4dfff,transparent 80%),#f3f8ff;
+  }
+  body, body .font-sans {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  body > .min-h-screen {
+    background: var(--wash) fixed;
+    min-height: 100dvh;
+  }
+  :is(.club-navigation, body > div > header.sticky, .club-content > details,
+      .club-content > dl, .member-list-card, main.grid > form,
+      main > div > form, main article.rounded-2xl, dialog[aria-labelledby="appearance-title"],
+      .registration-panel, [role="dialog"].rounded-2xl) {
+    background: linear-gradient(148deg,var(--glint),transparent 48%),var(--glass);
+    border: 1px solid var(--rim);
+    box-shadow: inset 0 1px 0 var(--glint),var(--depth);
+    border-radius: 23px;
+    -webkit-backdrop-filter: blur(24px) saturate(145%);
+    backdrop-filter: blur(24px) saturate(145%);
+  }
+  body > div > header.sticky {
+    border-radius: 0;
+    border-width: 0 0 1px;
+    box-shadow: none;
+    padding-top: max(.75rem,env(safe-area-inset-top));
+  }
+  header button { min-height: 40px; min-width: 40px; }
+  .club-content > details { padding: .85rem 1.1rem; }
+  .club-content > dl > div { border-color: var(--rim); }
+  .club-content > dl dd { letter-spacing: -.045em; }
+  .club-content > dl dt { font-weight: 500; }
+  .club-content h2, main h1 { letter-spacing: -.035em; }
+  main.grid > form { padding: clamp(1.3rem,5vw,2rem); border-radius: 30px; }
+  main.grid > form h1 { font-size: 1.85rem; margin-block: 1.5rem; }
+  main.grid > form input, main > div > form :is(input:not([type=checkbox]),textarea,select),
+  .club-content input[type=text] {
+    background: color-mix(in srgb,var(--club-background) 58%,transparent);
+    border: 1px solid var(--rim);
+    border-radius: 15px;
+    min-height: 44px;
+  }
+  :is(input,textarea,select):focus-visible {
+    outline: 2px solid var(--color-red-400);
+    outline-offset: 2px;
+  }
+  button.bg-red-600, button.bg-white.text-black {
+    background: linear-gradient(175deg,var(--color-red-500),var(--color-red-700));
+    color: white;
+    box-shadow: inset 0 1px 1px #ffffff52,0 5px 16px color-mix(in srgb,var(--color-red-600) 23%,transparent);
+    border-radius: 16px;
+  }
+  .club-navigation { padding: 6px; gap: 2px; }
+  .club-navigation button { border-radius: 18px; line-height: 1.2; }
+  .club-navigation button[aria-current=page] {
+    background: color-mix(in srgb,var(--color-red-500) 19%,transparent);
+    box-shadow: inset 0 1px 1px var(--glint);
+  }
+  .member-list-identity .truncate { white-space: normal; overflow-wrap: anywhere; }
+  .member-list-identity { min-width: min(100%, 13rem); }
+  @media (min-width:1024px) {
+    .club-navigation { inset: 94px auto auto 14px; width: 202px; padding: 9px; }
+    .club-navigation button { font-size: .81rem; padding-inline: 10px; }
+  }
+  @media (max-width:1023px) {
+    .club-navigation { inset: auto 9px max(10px,env(safe-area-inset-bottom)); }
+    .club-navigation button { min-height: 54px; padding: 4px 1px; font-size: clamp(10px,2.7vw,12px); }
+    .club-content { padding-bottom: calc(1rem + env(safe-area-inset-bottom)); }
+  }
+  @media (max-width:540px) {
+    header.sticky > div > div:first-child { flex-basis: 100%; }
+    header.sticky > div > div:last-child { width: 100%; justify-content: space-between; }
+    header.sticky > div > div:first-child img { width: 34px; height: 34px; }
+    header.sticky { padding-block: 8px; }
+    .club-content { padding-inline: 12px; }
+    .club-content > dl > div { padding-inline: 10px; }
+    .club-content > dl dt { font-size: 11px; }
+    .member-list-card .member-list-footer { width: 100%; flex-wrap: wrap; }
+    :is(input:not([type=checkbox],[type=radio]),select,textarea):focus { font-size: 16px; }
+  }
+  @media (prefers-reduced-transparency:reduce) {
+    :root, :root[data-surface=white] { --glass: var(--club-panel); --glint: transparent; }
+  }
+}

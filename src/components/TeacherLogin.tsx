@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import Image from "next/image";
 
 export default function TeacherLogin({ invite }: { invite: string }) {
   const [error, setError] = useState("");
@@ -44,7 +45,10 @@ export default function TeacherLogin({ invite }: { invite: string }) {
           }
         }}
       >
-        <p className="text-xs font-semibold tracking-widest text-red-300">ALDAR BOXING CLUB</p>
+        <div className="flex items-center gap-3">
+          <Image src="/aldar-club-logo.webp" width={52} height={52} alt="" unoptimized />
+          <p className="text-sm font-bold tracking-wide">ALDAR BOXING CLUB</p>
+        </div>
         <h1 className="font-bold text-2xl tracking-tight">
           {invite ? "Багшийн эрх үүсгэх" : "Нэвтрэх"}
         </h1>
@@ -103,7 +107,7 @@ export default function TeacherLogin({ invite }: { invite: string }) {
         >
           {busy ? "Түр хүлээнэ үү…" : invite ? "Эрх үүсгэж нэвтрэх" : "Нэвтрэх"}
         </button>
-        {!invite && <p className="text-center text-xs text-zinc-400">Аккаунтыг супер админ үүсгэнэ.</p>}
+        {!invite && <p className="text-center text-sm text-zinc-400">Нэвтрэх эрх авах бол клубийн админтай холбогдоно уу.</p>}
         {invite && (
           <a className="block text-center text-sm text-zinc-400" href="/bagsh">
             Багшийн эрхээр нэвтрэх
