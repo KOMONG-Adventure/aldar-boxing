@@ -7,11 +7,14 @@ type Notice = {
   created_at: string;
   read_at: string | null;
 };
-export default function UserInbox() {
+export default function UserInbox({onUnreadChange}: {onUnreadChange?: (count:number)=>void} = {}) {
   const [items, setItems] = useState<Notice[]>([]),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false);
   const seen = useRef<Set<string> | null>(null);
+  useEffect(() => {
+    onUnreadChange?.(items.filter(item => !item.read_at).length);
+  }, [items, onUnreadChange]);
   useEffect(() => {
     let active = true;
     async function load() {

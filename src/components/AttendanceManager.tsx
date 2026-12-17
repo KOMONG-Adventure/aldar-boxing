@@ -403,7 +403,7 @@ export default function AttendanceManager({
                   <div
                     key={m.id}
 
-                    className={`p-3 sm:p-3.5 rounded-2xl border transition-all flex items-center justify-between gap-3 group select-none ${
+                    className={`attendance-row p-3 sm:p-3.5 rounded-2xl border transition-all flex items-center justify-between gap-3 group select-none ${
                       isAttended
                         ? "bg-emerald-950/20 border-emerald-500/50 hover:bg-emerald-950/30"
                         : "bg-[var(--club-raised)] border-zinc-800/80 hover:border-zinc-700"

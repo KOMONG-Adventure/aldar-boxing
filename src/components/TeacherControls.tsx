@@ -74,7 +74,7 @@ export default function TeacherControls({ action, compact = false }: { action: "
         title="Гарах"
         className="p-2 text-zinc-400 hover:text-white disabled:opacity-50"
       >
-        <LogOut size={18} />
+        <LogOut size={18} /> Гарах
       </button>}
       {open && createPortal(
         <div className="fixed inset-0 z-[60] bg-black/80 p-4 grid place-items-center text-white">

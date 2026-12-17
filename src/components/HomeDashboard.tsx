@@ -3,10 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import AddMemberModal from "@/components/AddMemberModal";
-import TeacherControls from "@/components/TeacherControls";
-import UserInbox from "@/components/UserInbox";
 import PortalAdmin from "@/components/PortalAdmin";
-import AppearanceControl from "@/components/AppearanceControl";
 import NotificationsModal from "@/components/NotificationsModal";
 import SettingsModal from "@/components/SettingsModal";
 import MemberDetailModal from "@/components/MemberDetailModal";
@@ -212,25 +209,26 @@ export default function Home({ canManageFinance, openPeople = false }: { canMana
           </div>
 
           <div className="club-tools flex shrink-0 items-center gap-0 sm:gap-2">
-            <AppearanceControl />
-            {canManageFinance && <TeacherControls action="invite" compact />}
-            <TeacherControls action="logout" />
             <button
               onClick={fetchAllData}
+              disabled={loading}
+              aria-label="Шинэчлэх"
               title="Шинэчлэх"
               className="p-2.5 rounded-2xl bg-[var(--club-panel)] border border-zinc-800 text-zinc-400 hover:text-white hover:border-zinc-700 transition"
             >
               <RefreshCw size={17} className={loading ? "animate-spin text-red-500" : ""} />
             </button>
-            {canManageFinance && <NotificationsModal
+            <NotificationsModal
+              admin={canManageFinance}
               notifications={notifications} 
               onRefresh={fetchAllData} 
-            />}
-            {canManageFinance && <SettingsModal
+            />
+            <SettingsModal
+              admin={canManageFinance}
               settings={settings} 
               onRefresh={fetchAllData} 
               disabled={loading || !!memberLoadError}
-            />}
+            />
           </div>
 
         </div>
@@ -238,7 +236,6 @@ export default function Home({ canManageFinance, openPeople = false }: { canMana
 
       {/* --- MAIN BODY --- */}
       <main className="club-content mx-auto w-full max-w-3xl space-y-5 px-4 pt-5 sm:px-6 lg:max-w-none lg:px-10 lg:pt-8">
-        <details className="rounded-2xl border border-zinc-800 p-4"><summary className="cursor-pointer text-sm font-semibold">Миний мэдэгдэл</summary><div className="mt-4"><UserInbox /></div></details>
         {memberLoadError && <p role="alert" className="rounded-2xl border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-300">{memberLoadError}</p>}
         
         <section key={activeTab} data-direction={direction} className="club-section space-y-5">

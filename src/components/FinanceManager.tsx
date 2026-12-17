@@ -71,7 +71,7 @@ export default function FinanceManager({ financials, monthlyFee, onRefresh }: Fi
   return (
     <div className="space-y-4">
       {/* Нийт санхүүгийн картууд */}
-      <div className="grid grid-cols-3 gap-2.5">
+      <div className="finance-stats grid grid-cols-3 gap-2.5">
         <div className="bg-[var(--club-panel)] border border-zinc-800 rounded-2xl p-3.5">
           <span className="text-[11px] text-zinc-400 block mb-1">Нийт орлого</span>
           <span className="text-base sm:text-lg font-black text-emerald-400">
@@ -98,9 +98,8 @@ export default function FinanceManager({ financials, monthlyFee, onRefresh }: Fi
       <div className="flex justify-between items-center bg-[var(--club-panel)] border border-zinc-800 rounded-2xl p-4">
         <div>
           <h4 className="text-sm font-bold text-white flex items-center gap-2">
-            <DollarSign size={16} className="text-emerald-400" /> Клубын касс & Санхүүгийн бүртгэл
+            <DollarSign size={16} className="text-emerald-400" /> Гүйлгээний түүх
           </h4>
-          <p className="text-xs text-zinc-400 mt-0.5">Орлого зарлага, хураамжийн түүх</p>
         </div>
         <button
           onClick={() => setIsOpenModal(true)}

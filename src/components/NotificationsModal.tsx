@@ -1,18 +1,24 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { Bell, Check, Info, AlertTriangle, CheckCircle, Trash2 } from "lucide-react";
 import { AppNotification } from "@/lib/db";
+import UserInbox from "./UserInbox";
 
 interface NotificationsModalProps {
+  admin: boolean;
   notifications: AppNotification[];
   onRefresh: () => void;
 }
 
-export default function NotificationsModal({ notifications, onRefresh }: NotificationsModalProps) {
+const subscribe = () => () => {};
+export default function NotificationsModal({ notifications, onRefresh, admin }: NotificationsModalProps) {
+  const mounted = useSyncExternalStore(subscribe, () => true, () => false);
+  const [personalUnread, setPersonalUnread] = useState(0);
   const [isOpen, setIsOpen] = useState(false);
-  const unreadCount = notifications.filter(n => !n.read).length;
+  const unreadCount = admin ? notifications.filter(n => !n.read).length : 0;
+  const totalUnread = unreadCount + personalUnread;
 
   const markAllAsRead = async () => {
     try {
@@ -37,25 +43,28 @@ export default function NotificationsModal({ notifications, onRefresh }: Notific
         className="relative p-2.5 rounded-2xl bg-[var(--club-panel)] border border-zinc-800 text-zinc-300 hover:text-white hover:border-zinc-700 transition"
       >
         <Bell size={18} />
-        {unreadCount > 0 && (
+        {totalUnread > 0 && (
           <span className="absolute -top-1 -right-1 bg-red-600 text-white text-[10px] font-black w-4 h-4 rounded-full flex items-center justify-center animate-pulse">
-            {unreadCount}
+            {totalUnread > 99 ? "99+" : totalUnread}
           </span>
         )}
       </button>
 
       {/* Попап дэлгэц */}
-      {isOpen && createPortal(
+      {mounted && createPortal(
         <>
-          <div 
-            className="fixed inset-0 z-40" 
+          <div hidden={!isOpen}
+            className="fixed inset-0 z-50 bg-black/25"
             onClick={() => setIsOpen(false)} 
           />
-          <div role="dialog" aria-label="Мэдэгдлүүд" className="fixed inset-x-4 top-20 max-h-[calc(100dvh-6rem)] overflow-y-auto sm:left-auto sm:w-96 bg-[var(--club-raised)] border border-zinc-800 rounded-3xl shadow-2xl z-50 p-4 text-xs animate-in fade-in">
+          <div hidden={!isOpen} role="dialog" aria-label="Мэдэгдлүүд" className="fixed inset-x-4 top-20 max-h-[calc(100dvh-6rem)] overflow-y-auto sm:left-auto sm:w-96 bg-[var(--club-raised)] border border-zinc-800 rounded-3xl shadow-2xl z-50 p-4 text-xs animate-in fade-in">
+            <button type="button" className="mb-2 ml-auto block p-2 text-sm" onClick={()=>setIsOpen(false)}>Хаах</button>
+            <UserInbox onUnreadChange={setPersonalUnread} />
+            {admin && <>
             <div className="flex justify-between items-center pb-3 border-b border-zinc-800">
               <div className="flex items-center gap-1.5 font-bold text-white text-sm">
                 <Bell size={16} className="text-red-500" />
-                Мэдэгдлүүд
+                Клубын сануулга
               </div>
               {unreadCount > 0 && (
                 <button
@@ -96,6 +105,7 @@ export default function NotificationsModal({ notifications, onRefresh }: Notific
                 ))
               )}
             </div>
+          </>}
           </div>
         </>
       , document.body)}

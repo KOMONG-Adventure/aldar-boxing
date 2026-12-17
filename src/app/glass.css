@@ -283,3 +283,93 @@
     :is(dialog[open],[role=dialog],.registration-panel):not(.print-student-card) { background: var(--club-panel); }
   }
 }
+
+@media screen {
+  body > div > header.sticky {
+    background: linear-gradient(to bottom, color-mix(in srgb,var(--club-background) 50%,transparent),transparent);
+    border: 0;
+    box-shadow: none;
+    padding: max(12px,env(safe-area-inset-top)) 16px 10px;
+  }
+  header.sticky > div { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 8px; }
+  header.sticky > div > .club-tools {
+    width: auto; gap: 1px; padding: 3px;
+    background: linear-gradient(145deg,var(--glint),transparent 65%),var(--lens);
+    box-shadow: inset 0 1px 1px var(--shine),0 5px 18px #0001;
+  }
+  .club-tools > button, .club-tools > div > button {
+    width: 42px; height: 42px; min-width: 0; padding: 0; border-radius: 50%;
+    color: var(--ink); background: transparent; border: 0; display: grid; place-items: center;
+  }
+  .club-tools button:active { background: var(--inset); }
+  .club-tools button:disabled { opacity: .55; }
+  .club-tools button svg { width: 19px; height: 19px; }
+  .settings-actions {
+    display: grid; gap: 1px; margin-top: 16px; padding: 4px;
+    background: var(--inset); border: 1px solid var(--rim); border-radius: 21px;
+  }
+  .settings-actions > :is(button,a) {
+    min-height: 48px; padding: 10px 14px; width: 100%; justify-content: flex-start;
+    display: flex; align-items: center; gap: 12px; color:var(--ink);
+    font-weight: 550; font-size: .9rem; border: none; border-radius: 16px;
+    text-align: left;
+  }
+  .settings-actions > :is(button,a):hover { background: var(--inset); }
+  .settings-actions > button[aria-label="Гарах"] { color:var(--color-red-400); }
+  [data-surface="white"] .settings-actions > button[aria-label="Гарах"] { color: #b91c1c; }
+  .settings-actions > a { padding-left:44px; }
+  .settings-actions > :is(a,button:not([aria-label="Гарах"]))::after {
+    content: ""; width: 8px; height: 8px; border-top: 1.5px solid; border-right: 1.5px solid;
+    transform: rotate(45deg); opacity:.55; margin-left:auto;
+  }
+  .club-section :is(input,select,textarea), [role=dialog] :is(input,select,textarea) { min-width:0; max-width:100%; }
+  .club-section :is(.grid,.flex) > :not(.shrink-0) { min-width: 0; }
+  .club-section .finance-stats span { overflow-wrap:anywhere; font-variant-numeric:tabular-nums; }
+  .club-section .finance-stats > div { border-radius: 19px; }
+  .club-section .directory-tools > button { min-width:44px; }
+  .member-sheet > div:first-child { background:var(--inset); }
+  .club-section > .club-heading { margin-bottom: 18px; }
+  .club-navigation { box-shadow: inset 0 1px 1px var(--shine),inset 0 -1px 2px var(--rim),0 8px 26px #0002; }
+  .club-navigation .nav-lens { border: 1px solid var(--edge); }
+  .club-navigation button[aria-current=page] svg { stroke-width:2.4; }
+  .club-content, .people-panel, .registration-panel, .member-sheet { overflow-wrap:break-word; }
+  @media (max-width:640px) {
+    body > div > header.sticky { padding-inline: 12px; }
+    header.sticky > div > div:first-child { gap: 7px; }
+    header.sticky > div > div:first-child img { width:36px; height:36px; }
+    header.sticky h1.truncate { white-space:normal; line-height:1.2; font-size: 13px; overflow-wrap:anywhere; }
+    .club-content { padding-top: 10px; }
+    .club-section .finance-stats { grid-template-columns: 1fr; gap: 7px; }
+    .club-section .finance-stats > div { display:flex; flex-wrap:wrap; align-items:center; gap:5px; justify-content:space-between; padding:13px 15px; }
+    .club-section .finance-stats > div span:first-child { font-size:13px; margin:0; }
+    .attendance-row { flex-wrap:wrap; }
+    .attendance-row > div:first-child { flex-basis: 100%; }
+    .attendance-row > div:last-child { width:100%; justify-content:flex-end; flex-wrap:wrap; }
+    .attendance-row > div:last-child :is(button,select) { min-height:40px; flex:1; }
+    .attendance-row > div:last-child span { display:inline; }
+    .attendance-row > div:first-child .flex { flex-wrap:wrap; }
+    .member-sheet > div:first-child { padding: 12px; gap:5px; }
+    .member-sheet > div:first-child > div:first-child { gap:8px; }
+    .member-sheet > div:first-child .h-20 { width:56px; height:56px; }
+    .member-sheet > div:first-child h3 { overflow-wrap:anywhere; }
+    .member-sheet > div:first-child p { font-size:11px; }
+    [role=dialog].rounded-3xl, .registration-panel { max-height: calc(100dvh - 26px); }
+    [role=dialog].p-6, [role=dialog].p-5 { padding:16px; }
+    [role=dialog] .grid > *, .registration-panel .grid > * { min-width:0; }
+    :is([role=dialog],.registration-panel,form) :is(input:not([type=checkbox],[type=radio],[type=file]),textarea,select) {
+      font-size:16px; min-height:44px; width:100%; box-sizing:border-box;
+    }
+    .club-section .directory-tools select { width:100%; font-size:13px; }
+    .club-section .directory-tools { grid-template-columns:minmax(0,1fr) 110px 44px; }
+    [role=dialog] :is(label,p), .registration-panel label { overflow-wrap:anywhere; }
+    .club-section .grid-cols-3 button { padding:10px; }
+    .club-navigation { bottom:max(9px,env(safe-area-inset-bottom)); }
+    .club-content { padding-bottom:calc(2rem + env(safe-area-inset-bottom)); }
+  }
+  @media (max-width:370px) {
+    .club-tools > button, .club-tools > div > button { width:39px; height:40px; }
+    .registration-panel .grid.grid-cols-2, .member-sheet .grid.grid-cols-2 { grid-template-columns: minmax(0,1fr); }
+    .club-heading h2 { font-size:1.45rem; }
+    .club-section .directory-tools { grid-template-columns:minmax(0,1fr) 98px 44px; }
+  }
+}

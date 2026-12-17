@@ -252,7 +252,7 @@ export default function MemberDetailModal({ member, members, onClose, onRefresh,
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/85 backdrop-blur-md">
-      <div className="bg-[var(--club-panel)] border border-zinc-800 rounded-3xl w-full max-w-lg text-white shadow-2xl relative max-h-[92vh] flex flex-col overflow-hidden">
+      <div role="dialog" aria-modal="true" aria-label="Сурагчийн мэдээлэл" className="member-sheet bg-[var(--club-panel)] border border-zinc-800 rounded-3xl w-full max-w-lg text-white shadow-2xl relative max-h-[92dvh] flex flex-col overflow-hidden">
         
         {/* Толгой хэсэг */}
         <div className="flex justify-between items-center gap-3 px-4 sm:px-6 py-4 border-b border-zinc-800 shrink-0 bg-[var(--club-raised)]">

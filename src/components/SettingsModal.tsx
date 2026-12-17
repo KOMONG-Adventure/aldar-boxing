@@ -2,17 +2,19 @@
 
 import React, { useState } from "react";
 import TeacherControls from "./TeacherControls";
+import AppearanceControl from "./AppearanceControl";
 import { createPortal } from "react-dom";
 import { Settings, X, Save, Clock, DollarSign, BellRing, Shield } from "lucide-react";
 import { AppSettings } from "@/lib/db";
 
 interface SettingsModalProps {
+  admin: boolean;
   settings: AppSettings;
   onRefresh: () => void;
   disabled?: boolean;
 }
 
-export default function SettingsModal({ settings, onRefresh, disabled = false }: SettingsModalProps) {
+export default function SettingsModal({ settings, onRefresh, admin, disabled = false }: SettingsModalProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [form, setForm] = useState<AppSettings>(settings);
   const [saving, setSaving] = useState(false);
@@ -40,7 +42,6 @@ export default function SettingsModal({ settings, onRefresh, disabled = false }:
     <>
       {/* Тохиргооны товч */}
       <button
-        disabled={disabled}
         onClick={() => {
           setForm(settings);
           setIsOpen(true);
@@ -61,8 +62,7 @@ export default function SettingsModal({ settings, onRefresh, disabled = false }:
                   <Settings size={18} />
                 </div>
                 <div>
-                  <h3 className="text-base font-bold">Клубын тохиргоо</h3>
-                  <p className="text-xs text-zinc-400">Системийн ерөнхий үзүүлэлтүүд</p>
+                  <h3 className="text-lg font-bold">Тохиргоо</h3>
                 </div>
               </div>
               <button 
@@ -74,6 +74,14 @@ export default function SettingsModal({ settings, onRefresh, disabled = false }:
               </button>
             </div>
 
+            <div className="settings-actions">
+              <AppearanceControl />
+              {admin && <TeacherControls action="invite" />}
+              {admin && <a href="/admin-parents">Эцэг эхийн эрх, мэдэгдэл</a>}
+              <TeacherControls action="logout" />
+            </div>
+            {admin && !disabled && <details className="mt-4 border-t border-zinc-800 pt-4">
+            <summary className="cursor-pointer py-2 text-sm font-semibold">Клуб, төлбөрийн тохиргоо</summary>
             <form onSubmit={handleSave} className="mt-5 space-y-4 text-xs">
               <div>
                 <label className="text-zinc-300 font-medium mb-1.5 block">Клубын нэр</label>
@@ -168,10 +176,7 @@ export default function SettingsModal({ settings, onRefresh, disabled = false }:
                 </button>
               </div>
             </form>
-            <div className="mt-5 border-t border-zinc-800 pt-4">
-              <TeacherControls action="invite" />
-              <a href="/admin-parents" className="mt-3 block rounded-2xl border border-zinc-700 p-3 text-sm font-semibold">Эцэг эхийн аккаунт / Мэдэгдэл илгээх</a>
-            </div>
+            </details>}
           </div>
         </div>
       , document.body)}

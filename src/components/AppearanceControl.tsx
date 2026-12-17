@@ -108,7 +108,7 @@ export default function AppearanceControl() {
         setFields((document.documentElement.dataset.memberFields || "").split(" ").filter(Boolean));
         panel.current?.showModal();
       }}>
-      <Palette size={18} />
+      <Palette size={18} /> Харагдац
     </button>
     <dialog ref={panel} aria-labelledby="appearance-title"
       className="m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-md overflow-y-auto rounded-2xl border border-zinc-700 bg-[var(--club-panel)] p-5 text-white backdrop:bg-black/75">
