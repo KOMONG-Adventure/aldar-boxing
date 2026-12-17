@@ -366,6 +366,10 @@
     .club-navigation { bottom:max(9px,env(safe-area-inset-bottom)); }
     .club-content { padding-bottom:calc(2rem + env(safe-area-inset-bottom)); }
   }
+  @media (max-width:430px) {
+    .registration-panel input[type=date], .member-sheet input[type=date] { padding-inline: 6px; }
+    .registration-panel input[type=date]::-webkit-date-and-time-value { text-align:left; }
+  }
   @media (max-width:370px) {
     .club-tools > button, .club-tools > div > button { width:39px; height:40px; }
     .registration-panel .grid.grid-cols-2, .member-sheet .grid.grid-cols-2 { grid-template-columns: minmax(0,1fr); }

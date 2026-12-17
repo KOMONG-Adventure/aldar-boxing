@@ -254,6 +254,7 @@ export default function AddMemberModal({ onMemberAdded, publicRegistration = fal
               {!publicRegistration && <button
                 type="button"
                 onClick={() => setIsOpen(false)}
+                aria-label="Бүртгэл хаах"
                 className="text-zinc-400 hover:text-white p-2 rounded-xl hover:bg-zinc-800 transition"
               >
                 <X size={20} />
@@ -387,10 +388,10 @@ export default function AddMemberModal({ onMemberAdded, publicRegistration = fal
                       onChange={(e) => setFormData({ ...formData, level: e.target.value })}
                       className="w-full bg-[var(--club-raised)] border border-zinc-700/80 rounded-xl py-2.5 px-3 text-white focus:outline-none focus:border-rose-500"
                     >
-                      <option value="Beginner">Beginner (Анхан шат)</option>
-                      <option value="Intermediate">Intermediate (Дунд шат)</option>
-                      <option value="Advanced">Advanced (Ахисан шат)</option>
-                      <option value="Fighter">Fighter (Тамирчин)</option>
+                      <option value="Beginner">Анхан</option>
+                      <option value="Intermediate">Дунд</option>
+                      <option value="Advanced">Ахисан</option>
+                      <option value="Fighter">Тамирчин</option>
                     </select>
                   </div>
                   <div>
@@ -622,7 +623,7 @@ export default function AddMemberModal({ onMemberAdded, publicRegistration = fal
                   className="w-full bg-red-600 hover:bg-red-700 active:scale-[0.99] text-white font-bold py-3.5 rounded-2xl transition duration-150 shadow-xl shadow-red-600/30 flex items-center justify-center gap-2 text-sm disabled:opacity-50"
                 >
                   <ShieldCheck size={20} />
-                  {loading ? "Бүртгэж байна..." : publicRegistration ? "Бүртгэл илгээх" : "💾 Сурагч бүртгэх"}
+                  {loading ? "Бүртгэж байна…" : publicRegistration ? "Бүртгэл илгээх" : "Сурагч бүртгэх"}
                 </button>
               </div>
             </form>
