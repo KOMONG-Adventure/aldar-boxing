@@ -259,7 +259,7 @@ export default function Home({ canManageFinance }: { canManageFinance: boolean }
             <div className="directory-tools">
               <div className="relative min-w-0">
                 <Search aria-hidden size={17} />
-                <input type="search" aria-label="Сурагч хайх" placeholder="Нэр, утсаар хайх" value={searchQuery}
+                <input type="search" aria-label="Сурагчийн нэр, утсаар хайх" placeholder="Хайх" value={searchQuery}
                   onChange={e => setSearchQuery(e.target.value)} />
               </div>
               <select aria-label="Түвшнээр шүүх" value={filterLevel} onChange={e => setFilterLevel(e.target.value)}>
@@ -396,7 +396,7 @@ export default function Home({ canManageFinance }: { canManageFinance: boolean }
                           </span>
                         )}
                         {lastExpiry && <span className="text-right text-[10px] text-zinc-400">{lastExpiry}-нд дууссан</span>}
-                        {canManageFinance && !isPaid && <span className="text-right text-[10px] text-zinc-400">Дараагийн төлбөр {nextDue}</span>}
+                        {canManageFinance && !isPaid && <span className="text-right text-[10px] text-zinc-400">Төлөх өдөр <time className="whitespace-nowrap">{nextDue}</time></span>}
                         </div>
                         
                         {canManageFinance && <button
