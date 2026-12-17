@@ -451,3 +451,40 @@
   .club-heading h2 { font-size:20px; }
   .member-list-actions > div span { font-size:10px; }
 }
+
+@media screen and (prefers-reduced-transparency: no-preference) {
+  :root {
+    --glass-light: rgb(255 255 255 / .16);
+    --glass-tint: rgb(255 94 113 / .075);
+    --glass-rim: rgb(255 255 255 / .34);
+  }
+  :root[data-surface="white"] {
+    --glass-light: rgb(255 255 255 / .88);
+    --glass-tint: rgb(52 132 255 / .085);
+    --glass-rim: white;
+  }
+  .club-section .people-panel article.rounded-2xl.border,
+  .club-section .member-list-card, .payment-segments,
+  main.grid > form, .settings-actions, .club-navigation,
+  header.sticky > div > .club-tools {
+    background-image:
+      radial-gradient(ellipse 80% 125% at 0% -30%, var(--glass-light), transparent 82%),
+      radial-gradient(ellipse 65% 135% at 105% 120%, var(--glass-tint), transparent 85%),
+      linear-gradient(112deg,transparent 27%,rgb(255 255 255 / .035) 43%,transparent 63%);
+    border-color: var(--edge);
+    border-top-color: var(--glass-rim);
+    box-shadow: inset 1px 1px 1px var(--glint),inset -1px -1px 1px var(--inset),
+      inset 0 -6px 16px rgb(255 255 255 / .025),0 3px 6px #00000008,var(--depth);
+  }
+  .club-navigation .nav-lens, .payment-segments button[aria-pressed=true] {
+    background: radial-gradient(ellipse 88% 80% at 28% 0%,var(--glass-light),transparent),
+      linear-gradient(155deg,color-mix(in srgb,var(--color-red-500) 39%,var(--inset)),var(--glass-tint));
+    box-shadow: inset 0 1px 1px var(--glass-rim),inset 0 -1px 2px var(--edge),
+      0 3px 9px #0001,0 0 14px var(--glass-tint);
+  }
+  .club-navigation button[aria-current=page] svg { filter: drop-shadow(0 2px 4px var(--glass-tint)); }
+  .club-heading > button, main.grid > form > button.bg-red-600 {
+    box-shadow: inset 0 1px 1px #ffffff80,inset 0 -2px 5px #0002,
+      0 4px 14px color-mix(in srgb,var(--color-red-600) 25%,transparent);
+  }
+}
