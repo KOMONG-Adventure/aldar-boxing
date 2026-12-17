@@ -227,3 +227,59 @@
     :root, :root[data-surface=white] { --lens: var(--club-panel); --floating: var(--club-panel); }
   }
 }
+
+@media screen {
+  /* A shared material for class, finance, directory and family surfaces. */
+  :is(.club-section, main, .people-panel) :is(article, details, form, div, section):is(.rounded-2xl,.rounded-3xl).border:not(.print-student-card,.member-list-card,[role=dialog],[class*="border-red"],[class*="border-emerald"],[class*="border-amber"]),
+  .people-panel > form, main > div > nav {
+    background: linear-gradient(135deg,var(--glint),transparent 60%),var(--lens);
+    border-color: var(--edge);
+    box-shadow: inset 0 1px 0 var(--shine), 0 6px 20px rgb(0 0 0 / .055);
+    -webkit-backdrop-filter: blur(18px) saturate(145%);
+    backdrop-filter: blur(18px) saturate(145%);
+  }
+  .people-panel > section > h2 {
+    margin: 0 0 10px 6px;
+    font-size: .88rem;
+    color: var(--color-zinc-300);
+  }
+  .people-panel article { border-radius: 22px; }
+  .people-panel article h3 { overflow-wrap: anywhere; }
+  .people-panel article button { border-radius: 999px; min-height: 38px; }
+  .people-panel > form { border-radius: 26px; }
+  .people-panel > form h2 { font-size: 1.125rem; letter-spacing: -.02em; }
+  .people-panel fieldset { min-width: 0; }
+  main > div > nav { border-radius: 26px; padding: 5px; }
+  main > div > nav button { border-radius: 22px; border-color: transparent; }
+  main > div > nav button[aria-current=page] {
+    background: var(--color-red-600); color: white;
+    box-shadow: inset 0 1px 0 var(--shine);
+  }
+  :is(dialog[open],[role=dialog],.registration-panel):not(.print-student-card) {
+    background: linear-gradient(150deg,var(--glint),transparent 42%),color-mix(in srgb,var(--club-panel) 86%,transparent);
+    border: 1px solid var(--edge);
+    border-radius: 28px;
+    box-shadow: inset 0 1px 0 var(--shine),0 22px 68px #0004;
+    -webkit-backdrop-filter: blur(30px) saturate(160%);
+    backdrop-filter: blur(30px) saturate(160%);
+  }
+  dialog::backdrop { background: #080a134d; -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px); }
+  :is(form,[role=dialog],.registration-panel,.club-section) :is(input:not([type=checkbox],[type=radio],[type=file],[type=range]),select,textarea):not(.directory-tools *) {
+    background-color: color-mix(in srgb,var(--club-background) 62%,transparent);
+    border-color: var(--edge);
+    border-radius: 15px;
+    color: var(--ink);
+    min-width: 0;
+    max-width: 100%;
+  }
+  select option { color:var(--ink); background:var(--club-panel); }
+  :is(.people-panel,.club-section,main) button:focus-visible { outline-offset: 2px; }
+  @media (max-width: 640px) {
+    .people-panel > form { padding: 16px; }
+    .people-panel article { padding: 14px; }
+    .people-panel :is(input:not([type=checkbox]),select,textarea) { font-size: 16px; }
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    :is(dialog[open],[role=dialog],.registration-panel):not(.print-student-card) { background: var(--club-panel); }
+  }
+}

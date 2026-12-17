@@ -1,6 +1,5 @@
 "use client";
 import { useEffect, useState } from "react";
-import Link from "next/link";
 type Student = { id: string; name: string; last_name: string };
 type Account = {
   user_id: string;
@@ -36,12 +35,7 @@ export default function PortalAdmin() {
   const input =
     "mt-1 w-full rounded-xl border border-zinc-700 bg-[var(--club-background)] p-3";
   return (
-    <main className="min-h-screen bg-[var(--club-background)] p-4 text-white">
-      <div className="mx-auto max-w-xl space-y-5">
-        <Link href="/" className="text-sm underline">
-          ← Буцах
-        </Link>
-        <h1 className="text-xl font-bold">Бүртгэлтэй хүмүүс</h1>
+      <div className="people-panel space-y-5">
         {error && <p role="alert">{error}</p>}
         {notice && <p role="status">{notice}</p>}
         {(["super_admin", "teacher", "parent"] as const).map((role) => (
@@ -338,6 +332,5 @@ export default function PortalAdmin() {
           </button>
         </form>
       </div>
-    </main>
   );
 }

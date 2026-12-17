@@ -5,6 +5,7 @@ import Image from "next/image";
 import AddMemberModal from "@/components/AddMemberModal";
 import TeacherControls from "@/components/TeacherControls";
 import UserInbox from "@/components/UserInbox";
+import PortalAdmin from "@/components/PortalAdmin";
 import AppearanceControl from "@/components/AppearanceControl";
 import NotificationsModal from "@/components/NotificationsModal";
 import SettingsModal from "@/components/SettingsModal";
@@ -22,8 +23,8 @@ import {
 } from "lucide-react";
 import { Member, SessionItem, AttendanceRecord, AppNotification, AppSettings, FinancialLog } from "@/lib/db";
 
-export default function Home({ canManageFinance }: { canManageFinance: boolean }) {
-  const [activeTab, setActiveTab] = useState<"members" | "schedule" | "billing" | "finance">("members");
+export default function Home({ canManageFinance, openPeople = false }: { canManageFinance: boolean; openPeople?: boolean }) {
+  const [activeTab, setActiveTab] = useState<"members" | "schedule" | "billing" | "finance" | "people">(openPeople && canManageFinance ? "people" : "members");
   const [direction, setDirection] = useState<"forward" | "back" | null>(null);
   function switchTab(id: typeof activeTab, button: HTMLButtonElement) {
     if (id === activeTab) return;
@@ -43,6 +44,9 @@ export default function Home({ canManageFinance }: { canManageFinance: boolean }
       ], { duration: 410, easing: "cubic-bezier(.2,.75,.25,1)" });
     }
     window.scrollTo({top: 0, behavior: "instant"});
+    if (id === "people" || activeTab === "people") {
+      window.history.replaceState(null, "", id === "people" ? "/admin-parents" : "/");
+    }
     setActiveTab(id);
   }
   const [members, setMembers] = useState<Member[]>([]);
@@ -240,7 +244,7 @@ export default function Home({ canManageFinance }: { canManageFinance: boolean }
         <section key={activeTab} data-direction={direction} className="club-section space-y-5">
         <div className="club-heading flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
-            {{ members: "Сурагчид", schedule: "Хуваарь ба ирц", billing: "Төлбөрийн хяналт", finance: "Санхүү" }[activeTab]}
+            {{ members: "Сурагчид", schedule: "Хуваарь ба ирц", billing: "Төлбөрийн хяналт", finance: "Санхүү", people: "Бүртгэлтэй хүмүүс" }[activeTab]}
           </h2>
           {activeTab === "members" && <AddMemberModal canManageFinance={canManageFinance} onMemberAdded={fetchAllData} />}
         </div>
@@ -439,6 +443,7 @@ export default function Home({ canManageFinance }: { canManageFinance: boolean }
         )}
 
         {/* Төлбөрийн хугацааны хяналт */}
+        {canManageFinance && activeTab === "people" && <PortalAdmin />}
         {canManageFinance && activeTab === "billing" && (
           <PaymentOverview members={members} loading={loading} onPayment={member => { setMemberTab("payments"); setSelectedMember(member); }} />
         )}
@@ -461,13 +466,13 @@ export default function Home({ canManageFinance }: { canManageFinance: boolean }
           { id: "schedule", label: "Ирц", icon: Calendar, admin: false },
           { id: "billing", label: "Төлбөр", icon: CreditCard, admin: true },
           { id: "finance", label: "Санхүү", icon: DollarSign, admin: true },
+          { id: "people", label: "Хүмүүс", icon: UserCheck, admin: true },
         ] as const).filter(item => !item.admin || canManageFinance).map(({ id, label, icon: Icon }) => (
           <button key={id} type="button" aria-current={activeTab === id ? "page" : undefined} onClick={event => switchTab(id, event.currentTarget)}>
             <i aria-hidden="true" className="nav-lens" />
             <Icon size={20} /><span>{label}</span>
           </button>
         ))}
-        {canManageFinance && <button type="button" aria-label="Бүртгэлтэй хүмүүс" onClick={() => window.location.assign("/admin-parents")}><UserCheck size={20} /><span>Хүмүүс</span></button>}
       </nav>
       {/* Сурагчийн дэлгэрэнгүй & QR Pass & Тулааны түүх модаль цонх */}
       {selectedMember && (
