@@ -24,6 +24,27 @@ import { Member, SessionItem, AttendanceRecord, AppNotification, AppSettings, Fi
 
 export default function Home({ canManageFinance }: { canManageFinance: boolean }) {
   const [activeTab, setActiveTab] = useState<"members" | "schedule" | "billing" | "finance">("members");
+  const [direction, setDirection] = useState<"forward" | "back" | null>(null);
+  function switchTab(id: typeof activeTab, button: HTMLButtonElement) {
+    if (id === activeTab) return;
+    const previous = button.parentElement?.querySelector<HTMLElement>('[aria-current="page"] .nav-lens');
+    const lens = button.querySelector<HTMLElement>(".nav-lens");
+    const from = previous?.getBoundingClientRect();
+    const to = button.getBoundingClientRect();
+    const vertical = window.matchMedia("(min-width: 1024px)").matches;
+    setDirection(from && (vertical ? from.top > to.top : from.left > to.left) ? "back" : "forward");
+    if (from && lens && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      lens.getAnimations().forEach(animation => animation.cancel());
+      const x = from.left - to.left, y = from.top - to.top;
+      lens.animate([
+        { transform: `translate(${x}px,${y}px) scale(${from.width/to.width},${from.height/to.height})` },
+        { transform: `translate(${x * .32}px,${y * .32}px) ${vertical ? "scale(.95,1.18)" : "scale(1.18,.95)"}`, offset: .42 },
+        { transform: "translate(0,0) scale(1)" },
+      ], { duration: 410, easing: "cubic-bezier(.2,.75,.25,1)" });
+    }
+    window.scrollTo({top: 0, behavior: "instant"});
+    setActiveTab(id);
+  }
   const [members, setMembers] = useState<Member[]>([]);
   const [sessions, setSessions] = useState<SessionItem[]>([]);
   const [attendances, setAttendances] = useState<AttendanceRecord[]>([]);
@@ -216,6 +237,7 @@ export default function Home({ canManageFinance }: { canManageFinance: boolean }
         <details className="rounded-2xl border border-zinc-800 p-4"><summary className="cursor-pointer text-sm font-semibold">Миний мэдэгдэл</summary><div className="mt-4"><UserInbox /></div></details>
         {memberLoadError && <p role="alert" className="rounded-2xl border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-300">{memberLoadError}</p>}
         
+        <section key={activeTab} data-direction={direction} className="club-section space-y-5">
         <div className="club-heading flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
             {{ members: "Сурагчид", schedule: "Хуваарь ба ирц", billing: "Төлбөрийн хяналт", finance: "Санхүү" }[activeTab]}
@@ -430,6 +452,7 @@ export default function Home({ canManageFinance }: { canManageFinance: boolean }
           />
         )}
 
+        </section>
       </main>
 
       <nav aria-label="Үндсэн цэс" className="club-navigation">
@@ -439,7 +462,8 @@ export default function Home({ canManageFinance }: { canManageFinance: boolean }
           { id: "billing", label: "Төлбөр", icon: CreditCard, admin: true },
           { id: "finance", label: "Санхүү", icon: DollarSign, admin: true },
         ] as const).filter(item => !item.admin || canManageFinance).map(({ id, label, icon: Icon }) => (
-          <button key={id} type="button" aria-current={activeTab === id ? "page" : undefined} onClick={() => setActiveTab(id)}>
+          <button key={id} type="button" aria-current={activeTab === id ? "page" : undefined} onClick={event => switchTab(id, event.currentTarget)}>
+            <i aria-hidden="true" className="nav-lens" />
             <Icon size={20} /><span>{label}</span>
           </button>
         ))}
