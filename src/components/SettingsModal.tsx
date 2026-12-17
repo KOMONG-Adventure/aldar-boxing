@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import TeacherControls from "./TeacherControls";
 import AppearanceControl from "./AppearanceControl";
+import ClubInstall from "./ClubInstall";
 import { createPortal } from "react-dom";
 import { Settings, X, Save, Clock, DollarSign, BellRing, Shield } from "lucide-react";
 import { AppSettings } from "@/lib/db";
@@ -76,6 +77,7 @@ export default function SettingsModal({ settings, onRefresh, admin, disabled = f
 
             <div className="settings-actions">
               <AppearanceControl />
+              <ClubInstall />
               {admin && <TeacherControls action="invite" />}
               {admin && <a href="/admin-parents">Эцэг эхийн эрх, мэдэгдэл</a>}
               <TeacherControls action="logout" />

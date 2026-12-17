@@ -1,0 +1,10 @@
+// Never store authenticated pages, API responses or student photos offline.
+self.addEventListener("fetch", event => {
+  const request = event.request;
+  if (request.mode !== "navigate" || request.method !== "GET" ||
+      new URL(request.url).origin !== self.location.origin) return;
+  event.respondWith(fetch(request).catch(() => new Response(
+    '<!doctype html><html lang="mn"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Aldar Boxing</title><style>body{margin:0;background:#101016;color:white;font:16px system-ui;display:grid;place-items:center;min-height:100vh;text-align:center}main{padding:24px}p{color:#cbcbd4}a{display:inline-block;color:white;background:#d31939;padding:12px 22px;border-radius:24px;text-decoration:none}</style><main><strong>ALDAR BOXING CLUB</strong><h2>Интернэт холболт тасарлаа</h2><p>Холболтоо шалгаад дахин оролдоно уу.</p><a href="">Дахин оролдох</a></main></html>',
+    { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" }, status: 503 }
+  )));
+});

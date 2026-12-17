@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import Image from "next/image";
+import ClubInstall from "./ClubInstall";
 
 export default function TeacherLogin({ invite }: { invite: string }) {
   const [error, setError] = useState("");
@@ -113,6 +114,7 @@ export default function TeacherLogin({ invite }: { invite: string }) {
             Багшийн эрхээр нэвтрэх
           </a>
         )}
+        {!invite && <ClubInstall />}
       </form>
     </main>
   );

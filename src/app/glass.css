@@ -377,3 +377,77 @@
     .club-section .directory-tools { grid-template-columns:minmax(0,1fr) 98px 44px; }
   }
 }
+
+.install-club { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; min-height:42px; font-size:14px; font-weight:600; color:var(--color-zinc-200); }
+@media (display-mode: standalone) {
+  body .install-club, body .install-help { display:none; }
+  body { overscroll-behavior-y: none; }
+}
+@media screen and (max-width:640px) {
+  body > div > header.sticky { padding: max(7px,env(safe-area-inset-top)) 10px 5px; }
+  header.sticky > div > div:first-child img { width:30px; height:30px; }
+  header.sticky h1.truncate { font-size:12px; letter-spacing:-.02em; }
+  header.sticky > div > .club-tools { padding:1px; }
+  .club-tools > button, .club-tools > div > button { width:40px; height:40px; }
+  .club-content { padding: 6px 10px calc(12px + env(safe-area-inset-bottom)); }
+  .club-content .club-section > :not(:last-child),
+  .club-section :is(.space-y-5,.space-y-4,.space-y-3) > :not(:last-child),
+  main > .space-y-5 > :not(:last-child) { margin-block-end:10px; }
+  .club-section .club-heading { gap:6px; }
+  .club-heading h2 { font-size:21px; line-height:1.2; }
+  .club-heading > button { min-height:39px; padding:7px 12px; font-size:12px; }
+  .payment-segments { padding:3px; border-radius:20px; gap:2px; }
+  .payment-segments button { padding:8px 9px; border-radius:17px; }
+  .payment-segments button span { font-size:11px; gap:4px; }
+  .payment-segments strong { margin-top:3px; font-size:22px; }
+  .directory-tools { gap:5px; }
+  .directory-tools > * { height:40px; }
+  .directory-tools div svg { top:11px; }
+  .club-section .member-list-card { padding:11px 12px; gap:8px; border-radius:20px; }
+  .member-list-card .member-list-identity { gap:9px; }
+  .member-list-identity .text-xs { font-size:11px; }
+  .member-list-card .member-list-details { font-size:11px; gap:4px 10px; }
+  .member-list-card .member-list-actions { gap:6px; padding-top:7px; }
+  .member-list-actions > div { display:flex; flex-flow:row wrap; align-items:center; gap:3px 5px; min-width:0; }
+  .member-list-actions > div button { font-size:11px; min-height:32px; padding:5px 8px; }
+  .member-list-actions > div span { font-size:10.5px; line-height:1.35; }
+  .member-list-actions > div span:last-child { flex-basis:100%; }
+  .member-list-actions > button { width:38px; height:40px; }
+  .club-navigation { padding:4px; inset-inline:7px; bottom:max(6px,env(safe-area-inset-bottom)); }
+  .club-navigation button { min-height:49px; gap:3px; font-size:10.5px; }
+  .club-navigation button svg { height:19px; width:19px; }
+  .club-section :is(.p-6,.p-5,.p-4,.p-3\.5):not(.fixed,[role=dialog]) { padding:12px; }
+  .people-panel > section > h2 { margin:0 0 6px 3px; font-size:13px; }
+  .people-panel article { padding:10px 12px; border-radius:17px; }
+  .people-panel article h3 { font-size:14px; }
+  .people-panel article > div:first-child { min-height:34px; }
+  .people-panel article > p { margin-top:0; }
+  .people-panel > form { padding:14px; border-radius:20px; }
+  .club-section .finance-stats > div { padding:9px 12px; }
+  .club-section .attendance-row { padding:10px; gap:6px; }
+  .attendance-row > div:last-child { gap:6px; }
+  .attendance-row > div:last-child :is(select,button) { padding-block:5px; }
+  main.grid > form { padding:20px; border-radius:24px; }
+  main.grid > form h1 { margin-block:14px; font-size:24px; }
+  main.grid > form > :not(:last-child) { margin-block-end:12px; }
+  main.grid > form img { width:40px; height:40px; }
+  main.grid > form .install-club { min-height:38px; }
+  main > div > header { padding-block:8px; }
+  main > div > nav { padding:3px; gap:3px; border-radius:20px; }
+  main > div > nav button { min-height:42px; padding:4px; font-size:12px; }
+  main > div > .space-y-4 > article { padding:12px; }
+  .registration-panel form, .member-sheet .overflow-y-auto { padding:12px; }
+  .registration-panel .registration-heading { padding:10px 12px; }
+  .registration-panel form > :not(:last-child) { margin-block-end:14px; }
+  .registration-panel .grid, .member-sheet .grid { gap:8px; }
+  .registration-panel label, .member-sheet label { font-size:12px; }
+  .settings-actions { margin-top:10px; }
+  .settings-actions > :is(button,a) { min-height:44px; padding-block:8px; }
+  [role=dialog] { overscroll-behavior:contain; }
+}
+@media screen and (max-width:350px) {
+  .payment-segments button { padding-inline:5px; }
+  .club-navigation button { font-size:10px; }
+  .club-heading h2 { font-size:20px; }
+  .member-list-actions > div span { font-size:10px; }
+}

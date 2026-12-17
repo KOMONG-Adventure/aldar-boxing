@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import TeacherControls from "./TeacherControls";
 import AppearanceControl from "./AppearanceControl";
+import ClubInstall from "./ClubInstall";
 import UserInbox from "./UserInbox";
 import AddMemberModal from "./AddMemberModal";
 type Child = {
@@ -289,7 +290,7 @@ export default function ParentDashboard() {
               )}
             </div>
           ))}
-        {tab === "settings" && <div className="settings-actions"><AppearanceControl /><TeacherControls action="logout" /></div>}
+        {tab === "settings" && <div className="settings-actions"><AppearanceControl /><ClubInstall /><TeacherControls action="logout" /></div>}
         {tab === "settings" && data && (
           <form
             className="space-y-4 rounded-2xl border border-zinc-800 p-5"
