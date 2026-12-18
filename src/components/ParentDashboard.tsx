@@ -305,7 +305,7 @@ export default function ParentDashboard() {
                         <div key={key}>
                           <dt className="text-xs text-zinc-400">{label}</dt>
                           <dd className="break-words">
-                            {child[key as keyof Child] || "—"}
+                            {key==="gender"?({male:"Эрэгтэй",female:"Эмэгтэй"}[child.gender]||child.gender||"—"):key==="blood_type"&&child.blood_type==="unknown"?"Мэдэхгүй":child[key as keyof Child] || "—"}
                           </dd>
                         </div>
                       ))}

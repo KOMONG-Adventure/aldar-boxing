@@ -284,7 +284,7 @@ export default function PortalAdmin({
                           <div key={k}>
                             <dt className="opacity-60">{label}</dt>
                             <dd className="break-words">
-                              {a.request_data?.[k]}
+                              {k==="gender"?({male:"Эрэгтэй",female:"Эмэгтэй"}[a.request_data?.[k]||""]||a.request_data?.[k]):k==="blood_type"&&a.request_data?.[k]==="unknown"?"Мэдэхгүй":a.request_data?.[k]}
                             </dd>
                           </div>
                         ))}
