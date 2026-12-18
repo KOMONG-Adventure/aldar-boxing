@@ -25,6 +25,7 @@ interface MemberDetailModalProps {
 }
 
 export default function MemberDetailModal({ member, members, onClose, onRefresh, canManageFinance, paymentDueDay, initialTab = "profile" }: MemberDetailModalProps) {
+  const [recentPayment, setRecentPayment] = useState<PaymentHistoryItem | null>(null);
   const [activeTab, setActiveTab] = useState<"profile" | "payments" | "card" | "fights">(initialTab);
   const [isEditing, setIsEditing] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -160,6 +161,7 @@ export default function MemberDetailModal({ member, members, onClose, onRefresh,
           setReceiptError("Төлбөр бүртгэгдсэн. Зураг хавсаргахад алдаа гарлаа. Төлбөрийн түүхээс зургаа дахин оруулна уу.");
         }
       }
+      setRecentPayment(data.payment);
       paymentId.current = null;
       setPaymentReceipt(null);
       setShowAddPayment(false);
@@ -248,7 +250,10 @@ export default function MemberDetailModal({ member, members, onClose, onRefresh,
   const losses = fights.filter(f => f.result === "LOSS").length;
   const draws = fights.filter(f => f.result === "DRAW").length;
 
-  const paymentHistory: PaymentHistoryItem[] = member.paymentHistory || [];
+  const savedPayments = member.paymentHistory || [];
+  const paymentHistory = recentPayment && !savedPayments.some(p => p.id === recentPayment.id)
+    ? [recentPayment, ...savedPayments]
+    : savedPayments;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/85 backdrop-blur-md">
@@ -420,7 +425,7 @@ export default function MemberDetailModal({ member, members, onClose, onRefresh,
                   </div>
 
                   {/* Төлсөн дүн & Төлбөрийн хэлбэр */}
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3">
                     <div>
                       <label className="text-[11px] text-zinc-300 block mb-1 font-medium">Төлөх дүн (₮) *</label>
                       <input
