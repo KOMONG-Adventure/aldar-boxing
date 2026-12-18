@@ -71,7 +71,7 @@ export async function POST(request: Request) {
     if (body.action === "create" || body.action === "request") {
       if (
         body.action === "request" &&
-        (!["child", "parent"].includes(body.role) || !/^\d{8}$/.test(username))
+        (body.role !== "parent" || !/^\d{8}$/.test(username))
       )
         return NextResponse.json(
           { error: "Утасны 8 оронтой дугаар оруулна уу." },
@@ -105,7 +105,7 @@ export async function POST(request: Request) {
             (k) =>
               typeof body[k] !== "string" ||
               !body[k].trim() ||
-              body[k].length > 180,
+              body[k].length > (k === "child_name" ? 120 : 180),
           ) ||
           !/^\d{8}$/.test(body.guardian_phone) ||
           !/^\d{4}-\d{2}-\d{2}$/.test(body.birth_date) ||

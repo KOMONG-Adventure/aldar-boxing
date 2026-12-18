@@ -22,7 +22,7 @@ export async function GET(request: Request) {
       ? await db
           .from("students")
           .select(
-            "id,name,last_name,phone,birth_date,gender,weight,height,district,address_detail,guardians,avatar_path,level",
+            "id,name,last_name,phone,birth_date,blood_type,gender,weight,height,district,address_detail,guardians,avatar_path,level",
           )
           .in("id", ids)
       : { data: [], error: null };
@@ -59,12 +59,22 @@ export async function GET(request: Request) {
           .limit(300)
       : { data: [], error: null };
     if (payments.error) throw payments.error;
+    const classes = ids.length
+      ? await db
+          .from("session_enrollments")
+          .select(
+            "student_id,sessions(id,title,coach,session_time_slots(day_of_week,start_time,end_time))",
+          )
+          .in("student_id", ids)
+      : { data: [], error: null };
+    if (classes.error) throw classes.error;
     return NextResponse.json(
       {
         profile: actor,
         children: photos,
         attendance: attendance.data,
         payments: payments.data,
+        classes: classes.data,
       },
       { headers: { "Cache-Control": "private, no-store" } },
     );

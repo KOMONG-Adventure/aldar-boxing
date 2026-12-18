@@ -93,7 +93,7 @@ export async function POST(request: Request) {
   if (actor instanceof NextResponse) return actor;
   try {
     const body = await request.json();
-    const role = body.role === "child" ? "child" : "parent";
+    const role: string = "parent";
     if (
       role === "child" &&
       (!Array.isArray(body.studentIds) || body.studentIds.length !== 1)

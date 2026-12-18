@@ -98,14 +98,10 @@ export default function TeacherLogin({ invite }: { invite: string }) {
         {signup && (
           <p className="text-xs text-zinc-400">
             {requesting ? (
-              <select
-                name="role"
-                aria-label="Эрх"
-                className="w-full rounded-xl bg-[var(--club-raised)] p-3 text-sm"
-              >
-                <option value="child">Хүүхэд</option>
-                <option value="parent">Эцэг эх</option>
-              </select>
+              <>
+                <input type="hidden" name="role" value="parent" />
+                <span>Эцэг эх, хүүхдийн нэгдсэн аккаунт</span>
+              </>
             ) : (
               "3–40 латин үсэг, тоо ашиглана."
             )}

@@ -98,8 +98,8 @@ export default function SettingsModal({
               {admin ? (
                 <div className="settings-tiles">
 {[
- ["child","Хүүхдийн аккаунт нэмэх","Бүртгэлтэй сурагчтай холбох"],
- ["parent","Эцэг эхийн аккаунт","Хүүхдүүдийн мэдээлэл харах эрх"],
+ 
+ ["parent","Эцэг эх, хүүхдийн аккаунт","Гэр бүлийн нэгдсэн нэвтрэх эрх"],
  ["requests","Эрхийн хүсэлт","Хүсэлтийг шалгаж зөвшөөрөх"],
  ["send","Мэдэгдэл илгээх","Зураг, мэдээлэл хүргэх"]
 ].map(([mode,title,description])=><details className="settings-tile" key={mode}>

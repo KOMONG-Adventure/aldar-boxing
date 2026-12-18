@@ -1,5 +1,5 @@
 "use client";
-import {billingToday} from "@/lib/billing";
+import { billingToday } from "@/lib/billing";
 
 import { useEffect, useState } from "react";
 import TeacherControls from "./TeacherControls";
@@ -12,7 +12,7 @@ type Child = {
   name: string;
   last_name: string;
   phone: string;
-  birth_date: string;
+  birth_date: string; blood_type:string;
   gender: string;
   weight: string;
   height: string;
@@ -32,6 +32,19 @@ type Att = {
 type Data = {
   profile: { name: string; username: string };
   children: Child[];
+  classes: {
+    student_id: string;
+    sessions: {
+      id: string;
+      title: string;
+      coach: string;
+      session_time_slots: {
+        day_of_week: number;
+        start_time: string;
+        end_time: string;
+      }[];
+    } | null;
+  }[];
   attendance: Att[];
   payments: {
     id: string;
@@ -48,13 +61,14 @@ const labels: Record<string, string> = {
   phone: "Утас",
   birth_date: "Төрсөн өдөр",
   gender: "Хүйс",
+  blood_type:"Цусны бүлэг",
   weight: "Жин (кг)",
   height: "Өндөр (см)",
   district: "Дүүрэг",
   address_detail: "Хаяг",
 };
 export default function ParentDashboard() {
-  const [tab, setTab] = useState("children"),
+  const [tab, setTab] = useState("classes"),
     [data, setData] = useState<Data | null>(null),
     [error, setError] = useState(""),
     [notice, setNotice] = useState(""),
@@ -98,13 +112,19 @@ export default function ParentDashboard() {
               ALDAR BOXING CLUB
             </p>
             <h1 className="mt-1 text-xl font-bold">
-              {data?.profile.name || "Эцэг эхийн хэсэг"}
+              {data?.profile.name || "Гэр бүлийн хэсэг"}
             </h1>
           </div>
         </header>
-        <nav className="grid grid-cols-3 gap-2" aria-label="Эцэг эхийн цэс">
+        <nav
+          className="grid grid-cols-3 sm:grid-cols-6 gap-2"
+          aria-label="Эцэг эхийн цэс"
+        >
           {[
-            ["children", "Хүүхдийн мэдээлэл"],
+            ["classes", "Анги"],
+            ["attendance", "Ирц"],
+            ["payments", "Төлбөр"],
+            ["children", "Мэдээлэл"],
             ["notifications", "Мэдэгдэл"],
             ["settings", "Тохиргоо"],
           ].map(([key, label]) => (
@@ -127,6 +147,91 @@ export default function ParentDashboard() {
         <div hidden={tab !== "notifications"}>
           <UserInbox />
         </div>
+        {tab === "classes" && (
+          <section className="space-y-3">
+            {!data ? (
+              <p>Уншиж байна…</p>
+            ) : !data.classes.length ? (
+              <p>Бүртгэлтэй анги алга.</p>
+            ) : (
+              data.classes.map((c) => (
+                <article
+                  key={c.student_id + c.sessions?.id}
+                  className="rounded-2xl border border-zinc-500/25 p-4"
+                >
+                  <h2 className="font-bold">{c.sessions?.title}</h2>
+                  <p className="mt-1 text-sm">
+                    {data.children.find((s) => s.id === c.student_id)?.name} ·
+                    Багш {c.sessions?.coach || "Томилоогүй"}
+                  </p>
+                  {c.sessions?.session_time_slots.map((t) => (
+                    <p key={t.day_of_week} className="mt-2 text-xs">
+                      {
+                        ["", "Да", "Мя", "Лх", "Пү", "Ба", "Бя", "Ня"][
+                          t.day_of_week
+                        ]
+                      }{" "}
+                      · {t.start_time.slice(0, 5)}–{t.end_time.slice(0, 5)}
+                    </p>
+                  ))}
+                </article>
+              ))
+            )}
+          </section>
+        )}
+        {tab === "attendance" && (
+          <section className="space-y-3">
+            {data?.attendance.map((a) => (
+              <article
+                key={a.id}
+                className="rounded-2xl border border-zinc-500/25 p-4"
+              >
+                <strong>
+                  {data.children.find((c) => c.id === a.student_id)?.name} ·{" "}
+                  {a.date}
+                </strong>
+                <p className="mt-2 text-sm">
+                  {a.sessions?.title} ·{" "}
+                  {a.status === "present"
+                    ? "Ирсэн " +
+                      a.check_in_time +
+                      " · Явсан " +
+                      (a.check_out_time || "Бүртгээгүй")
+                    : a.status === "sick"
+                      ? "Өвчтэй"
+                      : "Тасалсан"}
+                </p>
+              </article>
+            ))}
+            {data && !data.attendance.length && <p>Ирц бүртгэгдээгүй.</p>}
+          </section>
+        )}
+        {tab === "payments" && (
+          <section className="space-y-3">
+            {data?.payments.map((p) => (
+              <article
+                key={p.id}
+                className="rounded-2xl border border-zinc-500/25 p-4"
+              >
+                <strong>
+                  {data.children.find((c) => c.id === p.student_id)?.name} ·{" "}
+                  {Number(p.amount).toLocaleString()}₮
+                </strong>
+                <p className="mt-2 text-sm">
+                  {p.period_months} сар · {p.start_date} — {p.expire_date}
+                </p>
+                <p className="mt-1 text-xs">
+                  {p.start_date > billingToday()
+                    ? "Удахгүй эхэлнэ"
+                    : p.expire_date >= billingToday()
+                      ? "Хүчинтэй"
+                      : "Дууссан"}
+                </p>
+              </article>
+            ))}
+            {data && !data.payments.length && <p>Төлбөр бүртгэгдээгүй.</p>}
+          </section>
+        )}
         {tab === "children" &&
           (!data ? (
             <p role="status">Уншиж байна…</p>
@@ -219,7 +324,12 @@ export default function ParentDashboard() {
                             {p.period_months} сар
                           </strong>
                           <p className="mt-1 text-xs">
-                            {p.start_date} — {p.expire_date} · {p.start_date>billingToday()?"Удахгүй эхэлнэ":p.expire_date>=billingToday()?"Хүчинтэй":"Дууссан"}
+                            {p.start_date} — {p.expire_date} ·{" "}
+                            {p.start_date > billingToday()
+                              ? "Удахгүй эхэлнэ"
+                              : p.expire_date >= billingToday()
+                                ? "Хүчинтэй"
+                                : "Дууссан"}
                           </p>
                         </div>
                       ))}
