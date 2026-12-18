@@ -14,9 +14,9 @@ type StudentLink = { parent_id: string; student_id: string };
 export default function PortalAdmin({
   mode = "people",
 }: {
-  mode?: "people" | "accounts" | "send";
+  mode?: "people" | "accounts" | "send" | "child" | "parent" | "requests";
 }) {
-  const [accountRole,setAccountRole]=useState("parent");
+  const [accountRole,setAccountRole]=useState(mode==="child"?"child":"parent");
   const [classes, setClasses] = useState<
     { id: string; title: string; coach: string; teacher_id: string | null }[]
   >([]);
@@ -203,9 +203,9 @@ export default function PortalAdmin({
             )}
           </section>
         ))}
-      {mode === "accounts" && (
+      {["accounts","child","parent","requests"].includes(mode) && (
         <>
-          <section className="space-y-3">
+          {(mode==="accounts"||mode==="requests")&&<section className="space-y-3">
             <button
               type="button"
               className="float-right text-xs underline"
@@ -330,8 +330,8 @@ export default function PortalAdmin({
                 </label>
               ))}
             </details>
-          </section>
-          <form
+          </section>}
+          {mode!=="requests"&&<form
             className="space-y-4 rounded-2xl border border-zinc-800 p-5"
             onSubmit={async (e) => {
               e.preventDefault();
@@ -352,7 +352,7 @@ export default function PortalAdmin({
                 if (!r.ok) throw new Error(d.error);
                 form.reset();
                 setSelected([]);
-                setNotice("Хүсэлт илгээгдлээ. Дээрх жагсаалтаас зөвшөөрнө үү.");
+                setNotice("Хүсэлт илгээгдлээ. Тохиргооны «Эрхийн хүсэлт» хэсгээс зөвшөөрнө үү.");
                 const list = await fetch("/api/parent-accounts");
                 const data = await list.json();
                 if (list.ok) {
@@ -368,7 +368,7 @@ export default function PortalAdmin({
               }
             }}
           >
-            <h2 className="font-bold">{accountRole==="child"?"Хүүхдийн":"Эцэг эхийн"} аккаунт үүсгэх</h2><label className="block">Аккаунтын төрөл<select aria-label="Аккаунтын төрөл" className={input} value={accountRole} onChange={e=>{setAccountRole(e.target.value);setSelected([])}}><option value="parent">Эцэг эх</option><option value="child">Хүүхэд</option></select></label>
+            <h2 className="font-bold">{accountRole==="child"?"Хүүхдийн":"Эцэг эхийн"} аккаунт үүсгэх</h2>{mode==="accounts"&&<label className="block">Аккаунтын төрөл<select aria-label="Аккаунтын төрөл" className={input} value={accountRole} onChange={e=>{setAccountRole(e.target.value);setSelected([])}}><option value="parent">Эцэг эх</option><option value="child">Хүүхэд</option></select></label>}
             <label className="block text-sm">
               Нэр
               <input name="name" required maxLength={100} className={input} />
@@ -442,7 +442,7 @@ export default function PortalAdmin({
             >
               {busy ? "Хүлээнэ үү…" : "Аккаунт үүсгэх"}
             </button>
-          </form>
+          </form>}
         </>
       )}
       {mode === "send" && (

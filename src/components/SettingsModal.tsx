@@ -96,20 +96,17 @@ export default function SettingsModal({
                 <TeacherControls action="logout" />
               </div>
               {admin ? (
-                <div className="space-y-2 py-3 text-sm">
-                  <details>
-                    <summary className="cursor-pointer py-3 font-bold">
-                      Хүүхдийн аккаунт нэмэх · Эцэг эх · Эрхийн хүсэлт
-                    </summary>
-                    <PortalAdmin mode="accounts" />
-                  </details>
-                  <details>
-                    <summary className="cursor-pointer py-3 font-bold">
-                      Мэдэгдэл илгээх
-                    </summary>
-                    <PortalAdmin mode="send" />
-                  </details>
-                </div>
+                <div className="settings-tiles">
+{[
+ ["child","Хүүхдийн аккаунт нэмэх","Бүртгэлтэй сурагчтай холбох"],
+ ["parent","Эцэг эхийн аккаунт","Хүүхдүүдийн мэдээлэл харах эрх"],
+ ["requests","Эрхийн хүсэлт","Хүсэлтийг шалгаж зөвшөөрөх"],
+ ["send","Мэдэгдэл илгээх","Зураг, мэдээлэл хүргэх"]
+].map(([mode,title,description])=><details className="settings-tile" key={mode}>
+<summary><span className="settings-tile-icon">{mode==="child"?"＋":mode==="parent"?"♧":mode==="requests"?"✓":"↗"}</span><strong>{title}</strong><span className="settings-tile-description">{description}</span></summary>
+<div className="settings-tile-content"><PortalAdmin mode={mode as "child"|"parent"|"requests"|"send"}/></div>
+</details>)}
+</div>
               ) : (
                 <details className="mt-3">
                   <summary className="cursor-pointer py-3 font-bold">
@@ -119,10 +116,8 @@ export default function SettingsModal({
                 </details>
               )}
               {admin && !disabled && (
-                <details className="mt-4 border-t border-zinc-800 pt-4">
-                  <summary className="cursor-pointer py-2 text-sm font-semibold">
-                    Клуб, төлбөрийн тохиргоо
-                  </summary>
+                <details className="settings-tile mt-3">
+                  <summary><span className="settings-tile-icon">⚙</span><strong>Клуб, төлбөрийн тохиргоо</strong><span className="settings-tile-description">Клубын мэдээлэл, сарын төлбөр</span></summary>
                   <form
                     onSubmit={handleSave}
                     className="mt-5 space-y-4 text-xs"
