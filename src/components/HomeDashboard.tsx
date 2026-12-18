@@ -8,6 +8,7 @@ import NotificationsModal from "@/components/NotificationsModal";
 import SettingsModal from "@/components/SettingsModal";
 import MemberDetailModal from "@/components/MemberDetailModal";
 import AttendanceManager from "@/components/AttendanceManager";
+import AddSessionModal from "@/components/AddSessionModal";
 import PaymentOverview from "@/components/PaymentOverview";
 import FinanceManager from "@/components/FinanceManager";
 import * as XLSX from "xlsx";
@@ -48,6 +49,18 @@ export default function Home({ canManageFinance, openPeople = false }: { canMana
   }
   const [members, setMembers] = useState<Member[]>([]);
   const [sessions, setSessions] = useState<SessionItem[]>([]);
+  const [rosterId, setRosterId] = useState<string | null>(null);
+  const selectedClass = sessions.find(item => item.id === rosterId);
+  const showClasses = canManageFinance && activeTab === "members" && (rosterId === null || (rosterId !== "" && !selectedClass));
+  const enrolledIds = selectedClass ? new Set(selectedClass.enrolledMemberIds) : null;
+  const roster = enrolledIds ? members.filter(member => enrolledIds.has(member.id)) : members;
+  function openRoster(id: string | null) {
+    setRosterId(id);
+    setSearchQuery("");
+    setFilterPayment("all");
+    setFilterLevel("all");
+    window.scrollTo({top: 0, behavior: "instant"});
+  }
   const [attendances, setAttendances] = useState<AttendanceRecord[]>([]);
   const [notifications, setNotifications] = useState<AppNotification[]>([]);
   const [financials, setFinancials] = useState<FinancialLog[]>([]);
@@ -131,7 +144,7 @@ export default function Home({ canManageFinance, openPeople = false }: { canMana
 
   // Excel тайлан татах функц
   const exportToExcel = () => {
-    const dataToExport = members.map((m, idx) => ({
+    const dataToExport = roster.map((m, idx) => ({
       "№": idx + 1,
       "Овог": m.lastName || "",
       "Нэр": m.name,
@@ -164,6 +177,7 @@ export default function Home({ canManageFinance, openPeople = false }: { canMana
       if (!res.ok) throw new Error("Устгах боломжгүй байна.");
       if (res.ok) {
         setMembers(members.filter((m) => m.id !== id));
+        setSessions(current => current.map(s => ({...s, enrolledMemberIds:s.enrolledMemberIds.filter(mid => mid !== id)})));
         if (selectedMember?.id === id) setSelectedMember(null);
       }
     } catch (err) {
@@ -171,7 +185,7 @@ export default function Home({ canManageFinance, openPeople = false }: { canMana
     }
   };
 
-  const filteredMembers = members.filter((m) => {
+  const filteredMembers = roster.filter((m) => {
     const paid = (canManageFinance ? ["active", "expiring"].includes(studentPaymentState(m).kind) : m.status === "PAID");
     const fullName = `${m.lastName || ""} ${m.name}`.toLowerCase();
     const matchesQuery = fullName.includes(searchQuery.toLowerCase()) || m.phone.includes(searchQuery);
@@ -188,8 +202,8 @@ export default function Home({ canManageFinance, openPeople = false }: { canMana
   const today = billingToday();
   const thisMonthDue = monthlyDueDate(today, settings.paymentDueDay);
   const nextDue = thisMonthDue < today ? monthlyDueDate(today, settings.paymentDueDay, 1) : thisMonthDue;
-  const paidCount = members.filter(m => (canManageFinance ? ["active", "expiring"].includes(studentPaymentState(m, today).kind) : m.status === "PAID")).length;
-  const unpaidCount = members.length - paidCount;
+  const paidCount = roster.filter(m => (canManageFinance ? ["active", "expiring"].includes(studentPaymentState(m, today).kind) : m.status === "PAID")).length;
+  const unpaidCount = roster.length - paidCount;
 
   return (
     <div className="min-h-screen bg-[var(--club-background)] text-zinc-100 font-sans selection:bg-red-600 selection:text-white pb-24 lg:pb-8">
@@ -241,14 +255,29 @@ export default function Home({ canManageFinance, openPeople = false }: { canMana
         <section key={activeTab} data-direction={direction} className="club-section space-y-5">
         <div className="club-heading flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
-            {{ members: "Сурагчид", schedule: "Хуваарь ба ирц", billing: "Төлбөрийн хяналт", finance: "Санхүү", people: "Бүртгэлтэй хүмүүс" }[activeTab]}
+            {{ members: showClasses ? "Анги" : selectedClass?.title || "Сурагчид", schedule: "Хуваарь ба ирц", billing: "Төлбөрийн хяналт", finance: "Санхүү", people: "Бүртгэлтэй хүмүүс" }[activeTab]}
           </h2>
-          {activeTab === "members" && <AddMemberModal canManageFinance={canManageFinance} onMemberAdded={fetchAllData} />}
+          {showClasses && <AddSessionModal members={members} onSessionAdded={fetchAllData} />}
+          {activeTab === "members" && !showClasses && !selectedClass && <AddMemberModal canManageFinance={canManageFinance} onMemberAdded={fetchAllData} />}
+          {activeTab === "members" && selectedClass && <AddSessionModal session={selectedClass} members={members} onSessionAdded={fetchAllData} />}
         </div>
-        {activeTab === "members" && (
+        {showClasses && <div className="class-directory">
+          <button type="button" className="all-rosters" onClick={()=>openRoster("")}>
+            <Users size={18} /> Бүх сурагч <b>{loading ? "…" : members.length}</b><ChevronRight size={16} />
+          </button>
+          {loading ? <p role="status">Ангиудыг татаж байна…</p> : sessions.length === 0 && <p>Одоогоор анги бүртгээгүй байна.</p>}
+          {sessions.map(s => <button type="button" key={s.id} className="class-lens" onClick={()=>openRoster(s.id)}>
+            <span className="class-title"><strong>{s.title}</strong><ChevronRight size={18} /></span>
+            <span className="class-coach"><UserCheck size={17} /><span>Хариуцсан багш <b>{s.coach.trim() || "Томилоогүй"}</b></span></span>
+            <span className="class-times"><Clock size={15} />{s.time || "Хуваарь оруулаагүй"}</span>
+            <span className="class-capacity"><Users size={15} />{s.enrolledMemberIds.length} сурагч · {s.capacity} суудал</span>
+          </button>)}
+        </div>}
+        {activeTab === "members" && canManageFinance && !showClasses && <button type="button" onClick={()=>openRoster(null)} className="py-2 text-sm font-semibold text-red-400">← Ангиуд</button>}
+        {activeTab === "members" && !showClasses && (
           <div className="payment-segments" role="group" aria-label="Төлбөрөөр шүүх">
             {([
-              ["all","Нийт сурагч",members.length],
+              ["all","Нийт сурагч",roster.length],
               ["paid","Төлсөн",paidCount],
               ["unpaid","Төлөөгүй",unpaidCount],
             ] as const).map(([key,label,count]) => (
@@ -277,7 +306,7 @@ export default function Home({ canManageFinance, openPeople = false }: { canMana
         )}
 
         {/* --- ТАБ 2: ГИШҮҮДИЙН ЖАГСААЛТ --- */}
-        {activeTab === "members" && (
+        {activeTab === "members" && !showClasses && (
           <div className="space-y-3">
             <div className="directory-tools">
               <div className="relative min-w-0">
@@ -309,7 +338,7 @@ export default function Home({ canManageFinance, openPeople = false }: { canMana
             <div className="space-y-2">
               {filteredMembers.length === 0 ? (
                 <div className="text-center py-12 bg-[var(--club-panel)] rounded-3xl border border-zinc-800/80 text-zinc-500 text-xs">
-                  {loading ? "Сурагчдын мэдээллийг татаж байна…" : members.length ? "Тохирох сурагч олдсонгүй. Хайлт, шүүлтүүрээ шалгана уу." : "Сурагч бүртгээгүй байна. «Сурагч нэмэх» товчоор бүртгэнэ үү."}
+                  {loading ? "Сурагчдын мэдээллийг татаж байна…" : selectedClass && !roster.length ? "Ангид сурагч нэмэхийн тулд ангийн засах товчийг дарна уу." : members.length ? "Тохирох сурагч олдсонгүй. Хайлт, шүүлтүүрээ шалгана уу." : "Сурагч бүртгээгүй байна. «Сурагч нэмэх» товчоор бүртгэнэ үү."}
                 </div>
               ) : (
                 filteredMembers.map((m) => {
@@ -459,13 +488,13 @@ export default function Home({ canManageFinance, openPeople = false }: { canMana
 
       <nav aria-label="Үндсэн цэс" className="club-navigation">
         {([
-          { id: "members", label: "Сурагчид", icon: Users, admin: false },
+          { id: "members", label: canManageFinance ? "Анги" : "Сурагчид", icon: Users, admin: false },
           { id: "schedule", label: "Ирц", icon: Calendar, admin: false },
           { id: "billing", label: "Төлбөр", icon: CreditCard, admin: true },
           { id: "finance", label: "Санхүү", icon: DollarSign, admin: true },
           { id: "people", label: "Хүмүүс", icon: UserCheck, admin: true },
         ] as const).filter(item => !item.admin || canManageFinance).map(({ id, label, icon: Icon }) => (
-          <button key={id} type="button" aria-current={activeTab === id ? "page" : undefined} onClick={event => switchTab(id, event.currentTarget)}>
+          <button key={id} type="button" aria-current={activeTab === id ? "page" : undefined} onClick={event => { if(id === "members" && canManageFinance) openRoster(null); switchTab(id, event.currentTarget); }}>
             <i aria-hidden="true" className="nav-lens" />
             <Icon size={20} /><span>{label}</span>
           </button>

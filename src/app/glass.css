@@ -488,3 +488,35 @@
       0 4px 14px color-mix(in srgb,var(--color-red-600) 25%,transparent);
   }
 }
+
+@media screen {
+  .class-directory { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr)); gap:14px; }
+  .class-directory > .all-rosters, .class-directory > .class-lens {
+    background: radial-gradient(ellipse at 12% -35%,var(--glint),transparent 68%),
+      linear-gradient(120deg,var(--lens),color-mix(in srgb,var(--lens) 90%,var(--color-red-500)));
+    border:1px solid var(--edge); border-top-color:var(--shine);
+    box-shadow:inset 0 1px 1px var(--glint),inset 0 -1px 2px var(--inset),var(--depth);
+    -webkit-backdrop-filter:blur(22px) saturate(150%); backdrop-filter:blur(22px) saturate(150%);
+    color:var(--ink); border-radius:24px; text-align:left; min-width:0;
+  }
+  .class-directory > .all-rosters { grid-column:1/-1; display:flex; align-items:center; gap:10px; padding:12px 16px; font-weight:600; font-size:14px; }
+  .all-rosters b { margin-left:auto; font-variant-numeric:tabular-nums; }
+  .class-lens { display:flex; flex-direction:column; gap:12px; padding:18px; }
+  .class-lens > span { display:flex; align-items:center; gap:9px; width:100%; overflow-wrap:anywhere; }
+  .class-lens svg { flex-shrink:0; color:var(--color-zinc-400); }
+  .class-lens .class-title { justify-content:space-between; font-size:18px; letter-spacing:-.025em; }
+  .class-coach,.class-times,.class-capacity { color:var(--color-zinc-300); font-size:13px; }
+  .class-coach b { margin-left:4px; color:var(--ink); }
+  .class-coach svg,.all-rosters > svg:first-child { color:var(--color-red-400); }
+  .class-capacity { margin-top:auto; padding-top:10px; border-top:1px solid var(--rim); font-variant-numeric:tabular-nums; }
+  .club-heading h2 { overflow-wrap:anywhere; }
+  @media (max-width:640px) {
+    .class-directory { gap:10px; }
+    .class-lens { padding:14px; gap:9px; }
+    .class-lens .class-title { font-size:16px; }
+    .class-directory > .class-lens { border-radius:20px; }
+  }
+  @media (hover:hover) {
+    .class-directory button:hover { border-color:var(--color-red-400); }
+  }
+}
