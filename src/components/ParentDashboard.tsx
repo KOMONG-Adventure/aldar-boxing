@@ -33,6 +33,7 @@ type Att = {
   sessions: { title: string } | null;
 };
 type Data = {
+  paymentInstructions:{bank:string;account:string;recipient:string;dueDay:number};
   profile: { name: string; username: string };
   children: Child[];
   classes: {
@@ -185,6 +186,8 @@ export default function ParentDashboard() {
         )}
         {tab === "payments" && (
           <section className="space-y-3">
+            <details className="settings-tile"><summary><span className="settings-tile-icon"><CreditCard size={20}/></span><strong>Төлбөр хийх</strong><span className="settings-tile-description">Банкны шилжүүлгээр төлөх</span></summary><div className="space-y-3 p-4 text-sm">{!data?<p>Уншиж байна…</p>:data.paymentInstructions.account?<><p>Банк · <strong>{data.paymentInstructions.bank}</strong></p><p>Данс / IBAN · <strong className="break-all">{data.paymentInstructions.account}</strong></p><p>Хүлээн авагч · {data.paymentInstructions.recipient}</p><button className="rounded-xl border border-zinc-500/30 px-4 py-2" onClick={()=>{navigator.clipboard.writeText(data.paymentInstructions.account).then(()=>setNotice("Дансны дугаар хууллаа.")).catch(()=>setError("Хуулж чадсангүй."))}}>Данс хуулах</button><p>Гүйлгээний утгад хүүхдийн овог, нэр, төлж буй сараа бичнэ үү.</p><p>Сар бүрийн {data.paymentInstructions.dueDay}-нд төлнө. Шилжүүлэг хийсний дараа админ төлбөрийг баталгаажуулна.</p></>:<p>Төлбөрийн дансны мэдээллийг клубээс авна уу.</p>}</div></details>
+            <h2 className="pt-2 text-sm font-semibold">Төлбөрийн түүх</h2>
             {data?.payments.map((p) => (
               <article
                 key={p.id}

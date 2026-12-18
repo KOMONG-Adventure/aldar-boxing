@@ -57,7 +57,9 @@ export async function POST(request: Request) {
       if (!Number.isInteger(s.paymentDueDay) || s.paymentDueDay < 1 || s.paymentDueDay > 31) {
         throw new Error("Төлбөрийн өдрийг 1–31-ээс сонгоно уу.");
       }
+      if(["paymentBank","paymentAccount","paymentRecipient"].some(k=>s[k]!==undefined&&(typeof s[k]!=="string"||s[k].length>120)))throw new Error("Дансны мэдээллээ шалгана уу.");
       const value = {
+        paymentBank:s.paymentBank?.trim()||"",paymentAccount:s.paymentAccount?.trim()||"",paymentRecipient:s.paymentRecipient?.trim()||"",
         clubName: s.clubName.trim(),
         coachName: s.coachName.trim(),
         gymOpenTime: s.gymOpenTime,

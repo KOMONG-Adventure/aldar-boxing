@@ -68,8 +68,12 @@ export async function GET(request: Request) {
           .in("student_id", ids)
       : { data: [], error: null };
     if (classes.error) throw classes.error;
+    const settings=await db.from("app_settings").select("value").eq("id",true).maybeSingle();
+    if(settings.error)throw settings.error;
+    const v=settings.data?.value||{};
     return NextResponse.json(
       {
+        paymentInstructions:{bank:v.paymentBank||"",account:v.paymentAccount||"",recipient:v.paymentRecipient||"",dueDay:v.paymentDueDay||20},
         profile: actor,
         children: photos,
         attendance: attendance.data,

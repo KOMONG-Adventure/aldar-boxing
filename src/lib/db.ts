@@ -109,6 +109,7 @@ export interface AppNotification {
 }
 
 export interface AppSettings {
+  paymentBank?:string; paymentAccount?:string; paymentRecipient?:string;
   paymentDueDay: number;
   clubName: string;
   coachName: string;

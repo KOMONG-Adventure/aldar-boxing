@@ -122,6 +122,7 @@ export default function SettingsModal({
                     onSubmit={handleSave}
                     className="mt-5 space-y-4 text-xs"
                   >
+                    {([["paymentBank","Банк"],["paymentAccount","Данс / IBAN"],["paymentRecipient","Данс эзэмшигч"]] as const).map(([key,label])=><label key={key} className="block">{label}<input maxLength={120} className="mt-2 w-full rounded-xl border border-zinc-700 bg-[var(--club-raised)] p-3" value={form[key]||""} onChange={e=>setForm({...form,[key]:e.target.value})}/></label>)}
                     <div>
                       <label className="text-zinc-300 font-medium mb-1.5 block">
                         Клубын нэр
