@@ -384,7 +384,7 @@ export default function AddSessionModal({
                     >
                       <Plus size={16} /> Өөр өдөр, цаг нэмэх
                     </button>
-                    <div className="grid grid-cols-2 gap-3">
+                    <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3">
                       <label className="block min-w-0 space-y-1 text-zinc-300">
                         Эхлэх огноо
                         <input

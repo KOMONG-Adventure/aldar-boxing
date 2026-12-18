@@ -220,9 +220,10 @@ export default function ParentDashboard() {
         </nav>
         {error && <p role="alert">{error}</p>}
         {notice && <p role="status">{notice}</p>}
-        <div hidden={tab !== "notifications"}>
+        <div className="family-inbox" hidden={tab !== "notifications"}>
           <UserInbox onUnreadChange={setUnread} />
         </div>
+        <div key={"panel-"+tab} className="family-panel space-y-4">
         {tab === "classes" && (
           <section className="class-directory">
             {data && (
@@ -692,6 +693,7 @@ export default function ParentDashboard() {
             </p>
           </form>
         )}
+        </div>
       </div>
     </main>
   );

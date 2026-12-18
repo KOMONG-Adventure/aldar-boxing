@@ -621,3 +621,16 @@
     .family-navigation,.class-directory>.class-lens,.class-directory>.all-rosters{background:var(--club-panel);backdrop-filter:none;-webkit-backdrop-filter:none}
   }
 }
+
+@media screen {
+ .family-home .family-navigation button[aria-current=page]{color:var(--ink)}
+ .family-panel:empty{display:none}
+ .family-panel,.family-inbox{min-width:0;overflow-wrap:anywhere}
+ .family-panel .class-directory{margin:0}
+ @media(prefers-reduced-motion:no-preference){
+   .family-container>.family-panel,.family-container>.family-inbox:not([hidden]),.family-container>.family-heading{animation:family-enter .32s cubic-bezier(.18,.78,.22,1)}
+ }
+ @media(max-width:419px){
+   .grid.grid-cols-2:has(> * > input[type=date]){grid-template-columns:minmax(0,1fr)}
+ }
+}

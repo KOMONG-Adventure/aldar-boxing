@@ -53,6 +53,7 @@ export default function PortalAdmin({
     [notice, setNotice] = useState(""),
     [busy, setBusy] = useState(false),
     [search, setSearch] = useState("");
+  const [loaded, setLoaded] = useState(false);
   useEffect(() => {
     if (mode === "send") return;
     fetch("/api/parent-accounts")
@@ -63,10 +64,11 @@ export default function PortalAdmin({
         setClasses(d.classes);
         setAccounts(d.accounts);
         setLinks(d.links);
-        setCurrentUserId(d.currentUserId);
+        setCurrentUserId(d.currentUserId);setLoaded(true);
       })
       .catch((e) => setError(e.message));
   }, [revision, mode]);
+  if (!loaded && mode !== "send") return <p role="status" className="p-3 text-sm">{error || "Уншиж байна…"}</p>;
   const input =
     "mt-1 w-full rounded-xl border border-zinc-700 bg-[var(--club-background)] p-3";
   return (
