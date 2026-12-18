@@ -1,4 +1,7 @@
 "use client";
+import Image from "next/image";
+import {RefreshCw,Bell,Settings,Users,Calendar, CreditCard,UserRound,ChevronRight,Clock} from "lucide-react";
+
 import { billingToday } from "@/lib/billing";
 
 import { useEffect, useState } from "react";
@@ -81,6 +84,7 @@ export default function ParentDashboard() {
     if (!r.ok) throw new Error(d.error);
     setData(d);
   }
+  useEffect(()=>{document.documentElement.dataset.surface="white";document.documentElement.dataset.accent="blue";try{const saved=JSON.parse(localStorage.getItem("aldar-appearance")||"{}");localStorage.setItem("aldar-appearance",JSON.stringify({...saved,accent:"blue",background:"white"}))}catch{}},[]);
   useEffect(() => {
     let active = true;
     async function poll() {
@@ -104,51 +108,24 @@ export default function ParentDashboard() {
     };
   }, []);
   return (
-    <main className="min-h-screen bg-[var(--club-background)] p-4 text-white">
-      <div className="mx-auto max-w-2xl space-y-5">
-        <header className="flex items-center justify-between gap-3 border-b border-zinc-800 py-4">
-          <div>
-            <p className="text-xs tracking-widest text-zinc-400">
-              ALDAR BOXING CLUB
-            </p>
-            <h1 className="mt-1 text-xl font-bold">
-              {data?.profile.name || "Гэр бүлийн хэсэг"}
-            </h1>
-          </div>
-        </header>
-        <nav
-          className="grid grid-cols-3 sm:grid-cols-6 gap-2"
-          aria-label="Эцэг эхийн цэс"
-        >
-          {[
-            ["classes", "Анги"],
-            ["attendance", "Ирц"],
-            ["payments", "Төлбөр"],
-            ["children", "Мэдээлэл"],
-            ["notifications", "Мэдэгдэл"],
-            ["settings", "Тохиргоо"],
-          ].map(([key, label]) => (
-            <button
-              key={key}
-              aria-current={tab === key ? "page" : undefined}
-              onClick={() => {
-                setTab(key);
-                setNotice("");
-                setError("");
-              }}
-              className={`min-h-12 rounded-xl border px-2 text-xs font-semibold ${tab === key ? "bg-white text-black border-white" : "border-zinc-700"}`}
-            >
-              {label}
-            </button>
-          ))}
-        </nav>
+    <main className="family-home min-h-screen text-white">
+      <div className="family-container space-y-5">
+        <header className="family-header">
+<div className="flex min-w-0 items-center gap-3"><Image src="/aldar-club-logo.webp" alt="" width={44} height={44} unoptimized/><strong className="truncate text-sm font-extrabold">ALDAR BOXING CLUB</strong></div>
+<div className="club-tools flex shrink-0"><button type="button" aria-label="Шинэчлэх" onClick={()=>load().catch(()=>setError("Шинэчилж чадсангүй."))}><RefreshCw size={18}/></button><button type="button" aria-label="Мэдэгдэл" onClick={()=>setTab("notifications")}><Bell size={18}/></button><button type="button" aria-label="Тохиргоо" onClick={()=>setTab("settings")}><Settings size={18}/></button></div>
+</header>
+<div className="family-heading"><h1>{{classes:"Анги",attendance:"Ирц",payments:"Төлбөр",children:"Мэдээлэл",notifications:"Мэдэгдэл",settings:"Тохиргоо"}[tab]}</h1></div>
+<nav className="family-navigation" aria-label="Үндсэн цэс">
+{([["classes","Анги",Users],["attendance","Ирц",Calendar],["payments","Төлбөр",CreditCard],["children","Мэдээлэл",UserRound]] as const).map(([key,label,Icon])=><button key={key} aria-current={tab===key?"page":undefined} onClick={()=>{setTab(key);setNotice("");setError("")}}><Icon size={20}/><span>{label}</span></button>)}
+</nav>
         {error && <p role="alert">{error}</p>}
         {notice && <p role="status">{notice}</p>}
         <div hidden={tab !== "notifications"}>
           <UserInbox />
         </div>
         {tab === "classes" && (
-          <section className="space-y-3">
+          <section className="class-directory">
+            {data&&<button className="all-rosters" onClick={()=>setTab("children")}><Users size={18}/>Миний хүүхдүүд <b>{data.children.length}</b><ChevronRight size={18}/></button>}
             {!data ? (
               <p>Уншиж байна…</p>
             ) : !data.classes.length ? (
@@ -157,15 +134,15 @@ export default function ParentDashboard() {
               data.classes.map((c) => (
                 <article
                   key={c.student_id + c.sessions?.id}
-                  className="rounded-2xl border border-zinc-500/25 p-4"
+                  className="class-lens"
                 >
-                  <h2 className="font-bold">{c.sessions?.title}</h2>
-                  <p className="mt-1 text-sm">
+                  <h2 className="class-title flex items-center justify-between font-bold">{c.sessions?.title}<ChevronRight size={18}/></h2>
+                  <p className="class-coach flex items-center gap-2"><UserRound size={16}/>
                     {data.children.find((s) => s.id === c.student_id)?.name} ·
                     Багш {c.sessions?.coach || "Томилоогүй"}
                   </p>
                   {c.sessions?.session_time_slots.map((t) => (
-                    <p key={t.day_of_week} className="mt-2 text-xs">
+                    <p key={t.day_of_week} className="class-times flex items-center gap-2"><Clock size={15}/>
                       {
                         ["", "Да", "Мя", "Лх", "Пү", "Ба", "Бя", "Ня"][
                           t.day_of_week
