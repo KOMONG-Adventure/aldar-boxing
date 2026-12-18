@@ -98,7 +98,7 @@ export default function SettingsModal({
               {admin ? (
                 <div className="settings-tiles">
 {[
- 
+
  ["parent","Эцэг эх, хүүхдийн аккаунт","Гэр бүлийн нэгдсэн нэвтрэх эрх"],
  ["requests","Эрхийн хүсэлт","Хүсэлтийг шалгаж зөвшөөрөх"],
  ["send","Мэдэгдэл илгээх","Зураг, мэдээлэл хүргэх"]
