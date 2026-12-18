@@ -7,7 +7,7 @@ import TeacherControls from "./TeacherControls";
 import AppearanceControl from "./AppearanceControl";
 import ClubInstall from "./ClubInstall";
 import { createPortal } from "react-dom";
-import { Settings, X, Save, DollarSign, BellRing } from "lucide-react";
+import { UserPlus, Users, ShieldCheck, Send, Settings, X, Save, DollarSign, BellRing } from "lucide-react";
 import { AppSettings } from "@/lib/db";
 
 interface SettingsModalProps {
@@ -103,7 +103,7 @@ export default function SettingsModal({
  ["requests","Эрхийн хүсэлт","Хүсэлтийг шалгаж зөвшөөрөх"],
  ["send","Мэдэгдэл илгээх","Зураг, мэдээлэл хүргэх"]
 ].map(([mode,title,description])=><details className="settings-tile" key={mode}>
-<summary><span className="settings-tile-icon">{mode==="child"?"＋":mode==="parent"?"♧":mode==="requests"?"✓":"↗"}</span><strong>{title}</strong><span className="settings-tile-description">{description}</span></summary>
+<summary><span className="settings-tile-icon">{mode==="child"?<UserPlus size={18}/>:mode==="parent"?<Users size={18}/>:mode==="requests"?<ShieldCheck size={18}/>:<Send size={18}/>}</span><strong>{title}</strong><span className="settings-tile-description">{description}</span></summary>
 <div className="settings-tile-content"><PortalAdmin mode={mode as "child"|"parent"|"requests"|"send"}/></div>
 </details>)}
 </div>
@@ -117,7 +117,7 @@ export default function SettingsModal({
               )}
               {admin && !disabled && (
                 <details className="settings-tile mt-3">
-                  <summary><span className="settings-tile-icon">⚙</span><strong>Клуб, төлбөрийн тохиргоо</strong><span className="settings-tile-description">Клубын мэдээлэл, сарын төлбөр</span></summary>
+                  <summary><span className="settings-tile-icon"><Settings size={18}/></span><strong>Клуб, төлбөрийн тохиргоо</strong><span className="settings-tile-description">Клубын мэдээлэл, сарын төлбөр</span></summary>
                   <form
                     onSubmit={handleSave}
                     className="mt-5 space-y-4 text-xs"
