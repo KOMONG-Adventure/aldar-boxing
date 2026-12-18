@@ -9,7 +9,9 @@ export async function GET(request: Request) {
   const [accounts, students, links, classes] = await Promise.all([
     db
       .from("teacher_profiles")
-      .select("user_id,username,name,role,enabled,pending,child_id")
+      .select(
+        "user_id,username,name,role,enabled,pending,child_id,request_data",
+      )
       .order("name"),
     db.from("students").select("id,name,last_name").order("name"),
     db.from("student_parent_links").select("parent_id,student_id"),
@@ -92,7 +94,14 @@ export async function POST(request: Request) {
   try {
     const body = await request.json();
     const role = body.role === "child" ? "child" : "parent";
-    if(role==="child" && (!Array.isArray(body.studentIds)||body.studentIds.length!==1)) return NextResponse.json({error:"Нэг сурагч сонгоно уу."},{status:400});
+    if (
+      role === "child" &&
+      (!Array.isArray(body.studentIds) || body.studentIds.length !== 1)
+    )
+      return NextResponse.json(
+        { error: "Нэг сурагч сонгоно уу." },
+        { status: 400 },
+      );
     if (body.studentIds === undefined) body.studentIds = [];
     const username =
       typeof body.username === "string"
@@ -145,7 +154,8 @@ export async function POST(request: Request) {
       username,
       name: body.name.trim(),
       login_email: email,
-      role, child_id:role==="child"?ids[0]:null,
+      role,
+      child_id: role === "child" ? ids[0] : null,
     });
     if (profile.error) {
       await db.auth.admin.deleteUser(user);
@@ -154,11 +164,12 @@ export async function POST(request: Request) {
         { status: 400 },
       );
     }
-    const links = role==="parent" && ids.length
-      ? await db
-          .from("student_parent_links")
-          .insert(ids.map((student_id) => ({ parent_id: user, student_id })))
-      : { error: null };
+    const links =
+      role === "parent" && ids.length
+        ? await db
+            .from("student_parent_links")
+            .insert(ids.map((student_id) => ({ parent_id: user, student_id })))
+        : { error: null };
     if (links.error) {
       await db.auth.admin.deleteUser(user);
       throw links.error;
@@ -198,6 +209,20 @@ export async function PATCH(request: Request) {
       .single();
     return saved.error
       ? fail("Холбож чадсангүй.")
+      : NextResponse.json({ success: true });
+  }
+  if (action === "approve") {
+    const result = await db.rpc("approve_registration", {
+      p_actor: actor.user_id,
+      p_user: id,
+      p_student: studentId || null,
+    });
+    return result.error
+      ? fail(
+          result.error.code === "23505"
+            ? "Энэ сурагч эрхтэй байна."
+            : result.error.message,
+        )
       : NextResponse.json({ success: true });
   }
   const profile = await db

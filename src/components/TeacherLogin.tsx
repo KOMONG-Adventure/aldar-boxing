@@ -111,6 +111,78 @@ export default function TeacherLogin({ invite }: { invite: string }) {
             )}
           </p>
         )}
+        {requesting && (
+          <fieldset
+            disabled={busy || submitted}
+            className="grid grid-cols-2 gap-3"
+          >
+            <legend className="mb-3 font-semibold">Хүүхдийн мэдээлэл</legend>
+            {[
+              ["last_name", "Хүүхдийн овог", "text"],
+              ["child_name", "Хүүхдийн нэр", "text"],
+              ["birth_date", "Төрсөн өдөр", "date"],
+              ["register_number", "Регистр", "text"],
+              ["weight", "Жин · кг", "number"],
+              ["height", "Өндөр · см", "number"],
+              ["district", "Дүүрэг / аймаг", "text"],
+              ["address_detail", "Гэрийн хаяг", "text"],
+              ["guardian_name", "Асран хамгаалагчийн нэр", "text"],
+              ["guardian_phone", "Асран хамгаалагчийн утас", "tel"],
+              ["relation", "Хамаарал · Аав, ээж", "text"],
+            ].map(([name, label, type]) => (
+              <label key={name} className="min-w-0 text-xs">
+                {label}
+                <input
+                  className="mt-1 w-full min-w-0 rounded-xl border border-zinc-700 bg-[var(--club-background)] p-3"
+                  name={name}
+                  type={type}
+                  required
+                  maxLength={180}
+                  min={type === "number" ? "1" : undefined}
+                  max={type === "number" ? "300" : undefined}
+                  step={type === "number" ? "0.1" : undefined}
+                  pattern={type === "tel" ? "[0-9]{8}" : undefined}
+                />
+              </label>
+            ))}
+            <label className="text-xs">
+              Хүйс
+              <select
+                required
+                name="gender"
+                defaultValue=""
+                className="mt-1 w-full rounded-xl bg-[var(--club-raised)] p-3"
+              >
+                <option value="" disabled>
+                  Сонгох
+                </option>
+                <option value="male">Эрэгтэй</option>
+                <option value="female">Эмэгтэй</option>
+              </select>
+            </label>
+            <label className="text-xs">
+              Цусны бүлэг
+              <select
+                required
+                name="blood_type"
+                defaultValue=""
+                className="mt-1 w-full rounded-xl bg-[var(--club-raised)] p-3"
+              >
+                <option value="" disabled>
+                  Сонгох
+                </option>
+                {["O", "A", "B", "AB"].map((v) => (
+                  <option key={v}>{v}</option>
+                ))}
+                <option value="unknown">Мэдэхгүй</option>
+              </select>
+            </label>
+            <p className="col-span-2 text-xs opacity-70">
+              Мэдээллийг админ шалгаж зөвшөөрсний дараа хүүхдийн бүртгэл,
+              нэвтрэх эрх идэвхжинэ.
+            </p>
+          </fieldset>
+        )}
         <label className="block text-sm">
           Нууц үг
           <input

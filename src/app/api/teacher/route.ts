@@ -87,6 +87,44 @@ export async function POST(request: Request) {
           { status: 400 },
         );
       if (body.action === "request") {
+        const fields = [
+          "last_name",
+          "child_name",
+          "birth_date",
+          "register_number",
+          "gender",
+          "blood_type",
+          "district",
+          "address_detail",
+          "guardian_name",
+          "guardian_phone",
+          "relation",
+        ];
+        if (
+          fields.some(
+            (k) =>
+              typeof body[k] !== "string" ||
+              !body[k].trim() ||
+              body[k].length > 180,
+          ) ||
+          !/^\d{8}$/.test(body.guardian_phone) ||
+          !/^\d{4}-\d{2}-\d{2}$/.test(body.birth_date) ||
+          !Number.isFinite(Date.parse(body.birth_date)) ||
+          body.birth_date > new Date().toISOString().slice(0, 10) ||
+          !["A", "B", "AB", "O", "unknown"].includes(body.blood_type) ||
+          !["male", "female"].includes(body.gender) ||
+          ["weight", "height"].some(
+            (k) =>
+              typeof body[k] !== "string" ||
+              !/^\d+(\.\d+)?$/.test(body[k]) ||
+              Number(body[k]) <= 0 ||
+              Number(body[k]) > 300,
+          )
+        )
+          return NextResponse.json(
+            { error: "Хүүхдийн мэдээллийг бүрэн, зөв бөглөнө үү." },
+            { status: 400 },
+          );
         const check = await client
           .from("teacher_profiles")
           .select("user_id")
@@ -117,6 +155,26 @@ export async function POST(request: Request) {
           name: body.name.trim(),
           login_email: email,
           role: body.action === "create" ? "teacher" : body.role,
+          request_data:
+            body.action === "request"
+              ? Object.fromEntries(
+                  [
+                    "last_name",
+                    "child_name",
+                    "birth_date",
+                    "register_number",
+                    "gender",
+                    "blood_type",
+                    "weight",
+                    "height",
+                    "district",
+                    "address_detail",
+                    "guardian_name",
+                    "guardian_phone",
+                    "relation",
+                  ].map((k) => [k, body[k].trim()]),
+                )
+              : null,
         });
       if (profileError) {
         await client.auth.admin.deleteUser(data.user.id);
