@@ -118,6 +118,7 @@ export async function PATCH(request: Request) {
       "last_name",
       "phone",
       "birth_date",
+      "blood_type",
       "gender",
       "weight",
       "height",
