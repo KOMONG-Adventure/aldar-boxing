@@ -147,6 +147,25 @@ export default function ChildPortal({
       })
       .catch(() => report("Анги татаж чадсангүй."));
   }, []);
+  const [attendance, saveAttendance] = useState<
+    {
+      id: string;
+      date: string;
+      status: string;
+      check_in_time: string;
+      check_out_time: string;
+      sessions: { title: string } | null;
+    }[]
+  >([]);
+  useEffect(() => {
+    if (teacher) return;
+    fetch("/api/class-chat?attendance")
+      .then(async (r) => {
+        if (!r.ok) throw Error();
+        saveAttendance(await r.json());
+      })
+      .catch(() => report("Ирц татаж чадсангүй."));
+  }, [teacher]);
   const peers = new Map<string, string>();
   classes?.forEach((c) => {
     if (c.teacher_id)
@@ -168,11 +187,12 @@ export default function ChildPortal({
             <strong>{classes?.[0]?.child_name || "Миний булан"}</strong>
             <TeacherControls action="logout" />
           </header>
-          <nav className="grid grid-cols-3 gap-1 rounded-2xl border border-zinc-500/30 bg-zinc-500/10 p-1">
+          <nav className="grid grid-cols-4 gap-1 rounded-2xl border border-zinc-500/30 bg-zinc-500/10 p-1">
             {[
               "Миний анги",
               "Мэдэгдэл" + (count ? " · " + count : ""),
               "Багш",
+              "Ирц",
             ].map((name, i) => (
               <button
                 key={i}
@@ -214,6 +234,32 @@ export default function ChildPortal({
             ))}
           </article>
         ))}
+      {tab === 3 && (
+        <section className="space-y-3">
+          <h2 className="font-bold">Миний ирц</h2>
+          {!attendance.length && <p>Ирцийн бүртгэл алга.</p>}
+          {attendance.map((a) => (
+            <article
+              key={a.id}
+              className="rounded-2xl border border-zinc-500/30 p-4"
+            >
+              <strong>
+                {a.date} · {a.sessions?.title}
+              </strong>
+              <p className="mt-2 text-sm">
+                {a.status === "present"
+                  ? "Ирсэн · " +
+                    (a.check_in_time || "") +
+                    " / Явсан · " +
+                    (a.check_out_time || "Бүртгээгүй")
+                  : a.status === "sick"
+                    ? "Өвчтэй"
+                    : "Тасалсан"}
+              </p>
+            </article>
+          ))}
+        </section>
+      )}
       {tab === 2 &&
         classes &&
         (current ? (

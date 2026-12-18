@@ -1,4 +1,6 @@
 "use client";
+import {billingToday} from "@/lib/billing";
+
 import { useEffect, useState } from "react";
 import TeacherControls from "./TeacherControls";
 import AppearanceControl from "./AppearanceControl";
@@ -31,6 +33,14 @@ type Data = {
   profile: { name: string; username: string };
   children: Child[];
   attendance: Att[];
+  payments: {
+    id: string;
+    student_id: string;
+    amount: number;
+    start_date: string;
+    expire_date: string;
+    period_months: number;
+  }[];
 };
 const labels: Record<string, string> = {
   last_name: "Овог",
@@ -195,6 +205,30 @@ export default function ParentDashboard() {
                         </div>
                       ))}
                   </dl>
+                  <h3 className="mt-5 text-sm font-bold">Төлбөрийн түүх</h3>
+                  <div className="mt-2 max-h-60 space-y-2 overflow-auto">
+                    {data.payments
+                      ?.filter((p) => p.student_id === child.id)
+                      .map((p) => (
+                        <div
+                          key={p.id}
+                          className="rounded-xl border border-zinc-500/20 p-3 text-sm"
+                        >
+                          <strong>
+                            {Number(p.amount).toLocaleString()}₮ ·{" "}
+                            {p.period_months} сар
+                          </strong>
+                          <p className="mt-1 text-xs">
+                            {p.start_date} — {p.expire_date} · {p.start_date>billingToday()?"Удахгүй эхэлнэ":p.expire_date>=billingToday()?"Хүчинтэй":"Дууссан"}
+                          </p>
+                        </div>
+                      ))}
+                    {!data.payments?.some((p) => p.student_id === child.id) && (
+                      <p className="text-sm opacity-70">
+                        Төлбөр бүртгэгдээгүй.
+                      </p>
+                    )}
+                  </div>
                   <h3 className="mt-5 border-t border-zinc-800 pt-4 text-sm font-bold">
                     Ирсэн / явсан түүх
                   </h3>
@@ -290,7 +324,13 @@ export default function ParentDashboard() {
               )}
             </div>
           ))}
-        {tab === "settings" && <div className="settings-actions"><AppearanceControl /><ClubInstall /><TeacherControls action="logout" /></div>}
+        {tab === "settings" && (
+          <div className="settings-actions">
+            <AppearanceControl />
+            <ClubInstall />
+            <TeacherControls action="logout" />
+          </div>
+        )}
         {tab === "settings" && data && (
           <form
             className="space-y-4 rounded-2xl border border-zinc-800 p-5"

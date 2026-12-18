@@ -520,3 +520,24 @@
     .class-directory button:hover { border-color:var(--color-red-400); }
   }
 }
+
+@media screen {
+ body { background:var(--wash) fixed; }
+ :where([role="dialog"],.people-panel article, .people-panel form, .mx-auto.max-w-xl article,.mx-auto.max-w-xl nav) {
+ background:linear-gradient(135deg,var(--glint),transparent 38%),var(--glass);
+ border-color:var(--rim);
+ box-shadow:inset 0 1px 0 var(--glint),inset 0 -1px 0 #00000012,var(--depth);
+ -webkit-backdrop-filter:blur(24px) saturate(155%);
+ backdrop-filter:blur(24px) saturate(155%);
+ }
+ :where(button,input,select,textarea){-webkit-tap-highlight-color:transparent;}
+ :where(input,select,textarea):focus-visible {outline:2px solid var(--color-red-400);outline-offset:3px;}
+ @media(max-width:640px){
+ [role="dialog"]{max-height:calc(100dvh - 24px);padding:18px!important;border-radius:26px!important;}
+ .people-panel form{padding:14px;}
+ .people-panel input,.people-panel select{min-width:0;max-width:100%;}
+ }
+ @media(prefers-reduced-transparency:reduce){
+ :where([role="dialog"],.people-panel article,.people-panel form,.mx-auto.max-w-xl article,.mx-auto.max-w-xl nav){backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--club-panel);}
+ }
+}

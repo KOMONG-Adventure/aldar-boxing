@@ -11,7 +11,7 @@ import AttendanceManager from "@/components/AttendanceManager";
 import AddSessionModal from "@/components/AddSessionModal";
 import PaymentOverview from "@/components/PaymentOverview";
 import FinanceManager from "@/components/FinanceManager";
-import * as XLSX from "xlsx";
+
 import { billingToday, DEFAULT_PAYMENT_DUE_DAY, monthlyDueDate, paymentEndDate, studentPaymentState } from "@/lib/billing";
 import { 
   Users, Calendar, CreditCard, Search,
@@ -22,7 +22,7 @@ import {
 import { Member, SessionItem, AttendanceRecord, AppNotification, AppSettings, FinancialLog } from "@/lib/db";
 
 export default function Home({ canManageFinance, openPeople = false }: { canManageFinance: boolean; openPeople?: boolean }) {
-  const [activeTab, setActiveTab] = useState<"members" | "schedule" | "billing" | "finance" | "people">(openPeople && canManageFinance ? "people" : "members");
+  const [activeTab, setActiveTab] = useState<"members" | "schedule" | "billing" | "finance" | "people">(openPeople && canManageFinance ? "people" : canManageFinance?"members":"schedule");
   const [direction, setDirection] = useState<"forward" | "back" | null>(null);
   function switchTab(id: typeof activeTab, button: HTMLButtonElement) {
     if (id === activeTab) return;
@@ -143,7 +143,8 @@ export default function Home({ canManageFinance, openPeople = false }: { canMana
   }, []);
 
   // Excel тайлан татах функц
-  const exportToExcel = () => {
+  const exportToExcel = async () => {
+try {
     const dataToExport = roster.map((m, idx) => ({
       "№": idx + 1,
       "Овог": m.lastName || "",
@@ -163,10 +164,12 @@ export default function Home({ canManageFinance, openPeople = false }: { canMana
       "Асран хамгаалагч": m.guardians?.map(g => `${g.name} (${g.relation} - ${g.phone})`).join("; ") || ""
     }));
 
-    const worksheet = XLSX.utils.json_to_sheet(dataToExport);
-    const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, worksheet, "Гишүүдийн бүртгэл");
-    XLSX.writeFile(workbook, `Boxing_Club_Members_${new Date().toISOString().split('T')[0]}.xlsx`);
+
+    const {default:writeExcelFile}=await import("write-excel-file/browser");
+    const headers=Object.keys(dataToExport[0]||{"Нэр":""});
+    await writeExcelFile([headers,...dataToExport.map(row=>headers.map(key=>String(row[key as keyof typeof row]??"")))]).toFile("Boxing_Club_Members_"+new Date().toISOString().slice(0,10)+".xlsx");
+    }catch{alert("Excel файл үүсгэж чадсангүй. Дахин оролдоно уу.");}
+
   };
 
   // Сурагч устгах
@@ -488,8 +491,8 @@ export default function Home({ canManageFinance, openPeople = false }: { canMana
 
       <nav aria-label="Үндсэн цэс" className="club-navigation">
         {([
-          { id: "members", label: canManageFinance ? "Анги" : "Сурагчид", icon: Users, admin: false },
-          { id: "schedule", label: "Ирц", icon: Calendar, admin: false },
+          { id: "members", label: canManageFinance ? "Анги" : "Сурагчид", icon: Users, admin: true },
+          { id: "schedule", label: canManageFinance?"Ирц":"Анги · Ирц", icon: Calendar, admin: false },
           { id: "billing", label: "Төлбөр", icon: CreditCard, admin: true },
           { id: "finance", label: "Санхүү", icon: DollarSign, admin: true },
           { id: "people", label: "Хүмүүс", icon: UserCheck, admin: true },

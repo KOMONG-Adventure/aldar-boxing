@@ -21,6 +21,24 @@ async function handle(request: Request) {
     .select("*")
     .eq(from, actor.user_id);
   if (classes.error) return fail(503);
+  if (
+    new URL(request.url).searchParams.has("attendance") &&
+    child &&
+    request.method === "GET"
+  ) {
+    const profile = await db
+      .from("teacher_profiles")
+      .select("child_id")
+      .eq("user_id", actor.user_id)
+      .single();
+    const rows = await db
+      .from("attendance_records")
+      .select("id,date,status,check_in_time,check_out_time,sessions(title)")
+      .eq("student_id", profile.data?.child_id || "")
+      .order("date", { ascending: false })
+      .limit(200);
+    return rows.error ? fail(503) : NextResponse.json(rows.data);
+  }
   if (!peer)
     return request.method === "GET"
       ? NextResponse.json(classes.data)
@@ -30,14 +48,12 @@ async function handle(request: Request) {
     const { message } = await request.json();
     if (typeof message !== "string" || !message.trim() || message.length > 1000)
       return fail(400);
-    const sent = await db
-      .from("club_messages")
-      .insert({
-        [from]: actor.user_id,
-        [to]: peer,
-        from_child: child,
-        message: message.trim(),
-      });
+    const sent = await db.from("club_messages").insert({
+      [from]: actor.user_id,
+      [to]: peer,
+      from_child: child,
+      message: message.trim(),
+    });
     return sent.error ? fail(503) : NextResponse.json({ success: true });
   }
   const messages = await db

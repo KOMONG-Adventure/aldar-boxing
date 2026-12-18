@@ -16,6 +16,9 @@ export async function notifyAttendance(
       records.map((r) => r.memberId),
     );
   if (links.error) throw links.error;
+  const children=await db.from("teacher_profiles").select("user_id,child_id").eq("role","child").eq("enabled",true).in("child_id",records.map(r=>r.memberId));
+  if(children.error)throw children.error;
+  links.data.push(...children.data.map(c=>({parent_id:c.user_id,student_id:c.child_id})));
   const rows = records.flatMap((r) =>
     links.data
       .filter((l) => l.student_id === r.memberId)

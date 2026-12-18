@@ -99,7 +99,7 @@ export default function SettingsModal({
                 <div className="space-y-2 py-3 text-sm">
                   <details>
                     <summary className="cursor-pointer py-3 font-bold">
-                      Эрхийн хүсэлт · Эцэг эх, хүүхдийн аккаунт
+                      Хүүхдийн аккаунт нэмэх · Эцэг эх · Эрхийн хүсэлт
                     </summary>
                     <PortalAdmin mode="accounts" />
                   </details>

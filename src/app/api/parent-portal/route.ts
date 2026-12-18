@@ -50,8 +50,22 @@ export async function GET(request: Request) {
           .limit(300)
       : { data: [], error: null };
     if (attendance.error) throw attendance.error;
+    const payments = ids.length
+      ? await db
+          .from("payments")
+          .select("id,student_id,amount,start_date,expire_date,period_months")
+          .in("student_id", ids)
+          .order("start_date", { ascending: false })
+          .limit(300)
+      : { data: [], error: null };
+    if (payments.error) throw payments.error;
     return NextResponse.json(
-      { profile: actor, children: photos, attendance: attendance.data },
+      {
+        profile: actor,
+        children: photos,
+        attendance: attendance.data,
+        payments: payments.data,
+      },
       { headers: { "Cache-Control": "private, no-store" } },
     );
   } catch {
