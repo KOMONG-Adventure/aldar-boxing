@@ -1,6 +1,16 @@
 "use client";
 import Image from "next/image";
-import {RefreshCw,Bell,Settings,Users,Calendar, CreditCard,UserRound,ChevronRight,Clock} from "lucide-react";
+import {
+  RefreshCw,
+  Bell,
+  Settings,
+  Users,
+  Calendar,
+  CreditCard,
+  UserRound,
+  ChevronRight,
+  Clock,
+} from "lucide-react";
 
 import { billingToday } from "@/lib/billing";
 
@@ -15,7 +25,8 @@ type Child = {
   name: string;
   last_name: string;
   phone: string;
-  birth_date: string; blood_type:string;
+  birth_date: string;
+  blood_type: string;
   gender: string;
   weight: string;
   height: string;
@@ -33,7 +44,12 @@ type Att = {
   sessions: { title: string } | null;
 };
 type Data = {
-  paymentInstructions:{bank:string;account:string;recipient:string;dueDay:number};
+  paymentInstructions: {
+    bank: string;
+    account: string;
+    recipient: string;
+    dueDay: number;
+  };
   profile: { name: string; username: string };
   children: Child[];
   classes: {
@@ -65,7 +81,7 @@ const labels: Record<string, string> = {
   phone: "Утас",
   birth_date: "Төрсөн өдөр",
   gender: "Хүйс",
-  blood_type:"Цусны бүлэг",
+  blood_type: "Цусны бүлэг",
   weight: "Жин (кг)",
   height: "Өндөр (см)",
   district: "Дүүрэг",
@@ -79,13 +95,20 @@ export default function ParentDashboard() {
     [editing, setEditing] = useState<Child | null>(null),
     [busy, setBusy] = useState(false),
     [adding, setAdding] = useState(false);
+  const [refreshing, refresh] = useState(false);
+  const [unread, setUnread] = useState(0);
+  function navigate(next: string) {
+    setTab(next);
+    setNotice("");
+    setError("");
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }
   async function load() {
     const r = await fetch("/api/parent-portal", { cache: "no-store" });
     const d = await r.json();
     if (!r.ok) throw new Error(d.error);
     setData(d);
   }
-  useEffect(()=>{document.documentElement.dataset.surface="white";document.documentElement.dataset.accent="blue";try{const saved=JSON.parse(localStorage.getItem("aldar-appearance")||"{}");localStorage.setItem("aldar-appearance",JSON.stringify({...saved,accent:"blue",background:"white"}))}catch{}},[]);
   useEffect(() => {
     let active = true;
     async function poll() {
@@ -110,23 +133,108 @@ export default function ParentDashboard() {
   }, []);
   return (
     <main className="family-home min-h-screen text-white">
-      <div className="family-container space-y-5">
+      <div className="family-container space-y-5" data-view={tab}>
         <header className="family-header">
-<div className="flex min-w-0 items-center gap-3"><Image src="/aldar-club-logo.webp" alt="" width={44} height={44} unoptimized/><strong className="truncate text-sm font-extrabold">ALDAR BOXING CLUB</strong></div>
-<div className="club-tools flex shrink-0"><button type="button" aria-label="Шинэчлэх" onClick={()=>load().catch(()=>setError("Шинэчилж чадсангүй."))}><RefreshCw size={18}/></button><button type="button" aria-label="Мэдэгдэл" onClick={()=>setTab("notifications")}><Bell size={18}/></button><button type="button" aria-label="Тохиргоо" onClick={()=>setTab("settings")}><Settings size={18}/></button></div>
-</header>
-<div className="family-heading"><h1>{{classes:"Анги",attendance:"Ирц",payments:"Төлбөр",children:"Мэдээлэл",notifications:"Мэдэгдэл",settings:"Тохиргоо"}[tab]}</h1></div>
-<nav className="family-navigation" aria-label="Үндсэн цэс">
-{([["classes","Анги",Users],["attendance","Ирц",Calendar],["payments","Төлбөр",CreditCard],["children","Мэдээлэл",UserRound]] as const).map(([key,label,Icon])=><button key={key} aria-current={tab===key?"page":undefined} onClick={()=>{setTab(key);setNotice("");setError("")}}><Icon size={20}/><span>{label}</span></button>)}
-</nav>
+          <div className="flex min-w-0 items-center gap-3">
+            <Image
+              src="/aldar-club-logo.webp"
+              alt=""
+              width={44}
+              height={44}
+              unoptimized
+            />
+            <strong className="truncate text-sm font-extrabold">
+              ALDAR BOXING CLUB
+            </strong>
+          </div>
+          <div className="club-tools flex shrink-0">
+            <button
+              type="button"
+              aria-label="Шинэчлэх"
+              disabled={refreshing}
+              aria-busy={refreshing}
+              onClick={() => {
+                refresh(true);
+                setError("");
+                load()
+                  .catch(() => setError("Шинэчилж чадсангүй."))
+                  .finally(() => refresh(false));
+              }}
+            >
+              <RefreshCw size={18} />
+            </button>
+            <button
+              type="button"
+              aria-label="Мэдэгдэл"
+              className="relative"
+              onClick={() => navigate("notifications")}
+            >
+              <Bell size={18} />
+              {unread > 0 && <span className="family-badge">{unread}</span>}
+            </button>
+            <button
+              type="button"
+              aria-label="Тохиргоо"
+              onClick={() => navigate("settings")}
+            >
+              <Settings size={18} />
+            </button>
+          </div>
+        </header>
+        <div key={tab} className="family-heading">
+          <h1>
+            {
+              {
+                classes: "Анги",
+                attendance: "Ирц",
+                payments: "Төлбөр",
+                children: "Мэдээлэл",
+                notifications: "Мэдэгдэл",
+                settings: "Тохиргоо",
+              }[tab]
+            }
+          </h1>
+        </div>
+        <nav
+          className="family-navigation"
+          data-tab={tab}
+          aria-label="Үндсэн цэс"
+        >
+          {(
+            [
+              ["classes", "Анги", Users],
+              ["attendance", "Ирц", Calendar],
+              ["payments", "Төлбөр", CreditCard],
+              ["children", "Мэдээлэл", UserRound],
+            ] as const
+          ).map(([key, label, Icon]) => (
+            <button
+              key={key}
+              aria-current={tab === key ? "page" : undefined}
+              onClick={() => navigate(key)}
+            >
+              <Icon size={20} />
+              <span>{label}</span>
+            </button>
+          ))}
+        </nav>
         {error && <p role="alert">{error}</p>}
         {notice && <p role="status">{notice}</p>}
         <div hidden={tab !== "notifications"}>
-          <UserInbox />
+          <UserInbox onUnreadChange={setUnread} />
         </div>
         {tab === "classes" && (
           <section className="class-directory">
-            {data&&<button className="all-rosters" onClick={()=>setTab("children")}><Users size={18}/>Миний хүүхдүүд <b>{data.children.length}</b><ChevronRight size={18}/></button>}
+            {data && (
+              <button
+                className="all-rosters"
+                onClick={() => navigate("children")}
+              >
+                <Users size={18} />
+                Миний хүүхдүүд <b>{data.children.length}</b>
+                <ChevronRight size={18} />
+              </button>
+            )}
             {!data ? (
               <p>Уншиж байна…</p>
             ) : !data.classes.length ? (
@@ -137,13 +245,20 @@ export default function ParentDashboard() {
                   key={c.student_id + c.sessions?.id}
                   className="class-lens"
                 >
-                  <h2 className="class-title flex items-center justify-between font-bold">{c.sessions?.title}<ChevronRight size={18}/></h2>
-                  <p className="class-coach flex items-center gap-2"><UserRound size={16}/>
+                  <h2 className="class-title flex items-center justify-between font-bold">
+                    {c.sessions?.title}
+                  </h2>
+                  <p className="class-coach flex items-center gap-2">
+                    <UserRound size={16} />
                     {data.children.find((s) => s.id === c.student_id)?.name} ·
                     Багш {c.sessions?.coach || "Томилоогүй"}
                   </p>
                   {c.sessions?.session_time_slots.map((t) => (
-                    <p key={t.day_of_week} className="class-times flex items-center gap-2"><Clock size={15}/>
+                    <p
+                      key={t.day_of_week}
+                      className="class-times flex items-center gap-2"
+                    >
+                      <Clock size={15} />
                       {
                         ["", "Да", "Мя", "Лх", "Пү", "Ба", "Бя", "Ня"][
                           t.day_of_week
@@ -186,7 +301,60 @@ export default function ParentDashboard() {
         )}
         {tab === "payments" && (
           <section className="space-y-3">
-            <details className="settings-tile"><summary><span className="settings-tile-icon"><CreditCard size={20}/></span><strong>Төлбөр хийх</strong><span className="settings-tile-description">Банкны шилжүүлгээр төлөх</span></summary><div className="space-y-3 p-4 text-sm">{!data?<p>Уншиж байна…</p>:data.paymentInstructions.account?<><p>Банк · <strong>{data.paymentInstructions.bank}</strong></p><p>Данс / IBAN · <strong className="break-all">{data.paymentInstructions.account}</strong></p><p>Хүлээн авагч · {data.paymentInstructions.recipient}</p><button className="rounded-xl border border-zinc-500/30 px-4 py-2" onClick={()=>{navigator.clipboard.writeText(data.paymentInstructions.account).then(()=>setNotice("Дансны дугаар хууллаа.")).catch(()=>setError("Хуулж чадсангүй."))}}>Данс хуулах</button><p>Гүйлгээний утгад хүүхдийн овог, нэр, төлж буй сараа бичнэ үү.</p><p>Сар бүрийн {data.paymentInstructions.dueDay}-нд төлнө. Шилжүүлэг хийсний дараа админ төлбөрийг баталгаажуулна.</p></>:<p>Төлбөрийн дансны мэдээллийг клубээс авна уу.</p>}</div></details>
+            <details className="settings-tile">
+              <summary>
+                <span className="settings-tile-icon">
+                  <CreditCard size={20} />
+                </span>
+                <strong>Төлбөр хийх</strong>
+                <span className="settings-tile-description">
+                  Банкны шилжүүлгээр төлөх
+                </span>
+              </summary>
+              <div className="space-y-3 p-4 text-sm">
+                {!data ? (
+                  <p>Уншиж байна…</p>
+                ) : data.paymentInstructions.account ? (
+                  <>
+                    <p>
+                      Банк · <strong>{data.paymentInstructions.bank}</strong>
+                    </p>
+                    <p>
+                      Данс / IBAN ·{" "}
+                      <strong className="break-all">
+                        {data.paymentInstructions.account}
+                      </strong>
+                    </p>
+                    <p>Хүлээн авагч · {data.paymentInstructions.recipient}</p>
+                    <button
+                      className="rounded-xl border border-zinc-500/30 px-4 py-2"
+                      onClick={() => {
+                        if (!navigator.clipboard) {
+                          setError("Дансны дугаарыг сонгож хуулна уу.");
+                          return;
+                        }
+                        navigator.clipboard
+                          .writeText(data.paymentInstructions.account)
+                          .then(() => setNotice("Дансны дугаар хууллаа."))
+                          .catch(() => setError("Хуулж чадсангүй."));
+                      }}
+                    >
+                      Данс хуулах
+                    </button>
+                    <p>
+                      Гүйлгээний утгад хүүхдийн овог, нэр, төлж буй сараа бичнэ
+                      үү.
+                    </p>
+                    <p>
+                      Сар бүрийн {data.paymentInstructions.dueDay}-нд төлнө.
+                      Шилжүүлэг хийсний дараа админ төлбөрийг баталгаажуулна.
+                    </p>
+                  </>
+                ) : (
+                  <p>Төлбөрийн дансны мэдээллийг клубээс авна уу.</p>
+                )}
+              </div>
+            </details>
             <h2 className="pt-2 text-sm font-semibold">Төлбөрийн түүх</h2>
             {data?.payments.map((p) => (
               <article
@@ -285,7 +453,16 @@ export default function ParentDashboard() {
                         <div key={key}>
                           <dt className="text-xs text-zinc-400">{label}</dt>
                           <dd className="break-words">
-                            {key==="gender"?({male:"Эрэгтэй",female:"Эмэгтэй"}[child.gender]||child.gender||"—"):key==="blood_type"&&child.blood_type==="unknown"?"Мэдэхгүй":child[key as keyof Child] || "—"}
+                            {key === "gender"
+                              ? { male: "Эрэгтэй", female: "Эмэгтэй" }[
+                                  child.gender
+                                ] ||
+                                child.gender ||
+                                "—"
+                              : key === "blood_type" &&
+                                  child.blood_type === "unknown"
+                                ? "Мэдэхгүй"
+                                : child[key as keyof Child] || "—"}
                           </dd>
                         </div>
                       ))}

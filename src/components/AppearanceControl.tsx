@@ -75,7 +75,7 @@ export function RestoreAppearance() {
       const saved = JSON.parse(localStorage.getItem("aldar-appearance") || "{}");
       applyAppearance(
         accents.some(item => item.id === saved.accent) ? saved.accent : "red",
-        backgrounds.some(item => item.id === saved.background) ? saved.background : "black",
+        backgrounds.some(item => item.id === saved.background) ? saved.background : document.querySelector(".family-home") ? "white" : "black",
         cards.some(item => item.id === saved.card) ? saved.card : "classic",
         registrations.some(item => item.id === saved.registration) ? saved.registration : "classic",
         memberCards.some(item => item.id === saved.memberCard) ? saved.memberCard : "classic",

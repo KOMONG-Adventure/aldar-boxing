@@ -569,3 +569,55 @@
 .family-home .class-lens{min-height:170px;}
 @media(max-width:640px){.family-container{padding:0 18px}.family-header{margin:0 0 16px;min-height:68px}.family-header strong{font-size:12px}.family-header img{width:36px;height:36px}.family-heading h1{font-size:30px}.family-home .class-lens{min-height:145px}}
 }
+@media screen {
+  .family-navigation {isolation:isolate; margin:0!important;}
+  .family-navigation::before {
+    content:"";position:absolute;inset:5px auto 5px 5px;width:calc((100% - 10px)/4);
+    border-radius:inherit;z-index:-1;pointer-events:none;
+    transform:translateX(var(--position,0%));
+    background:radial-gradient(ellipse at 20% 0%,var(--glint),transparent 65%),
+      linear-gradient(155deg,color-mix(in srgb,var(--color-red-500) 19%,transparent),var(--inset));
+    box-shadow:inset 0 1px 2px var(--shine),inset 0 -1px 2px var(--rim),0 3px 9px #0001;
+    border:1px solid var(--shine);
+  }
+  .family-navigation[data-tab=attendance]{--position:100%}
+  .family-navigation[data-tab=payments]{--position:200%}
+  .family-navigation[data-tab=children]{--position:300%}
+  .family-navigation:is([data-tab=settings],[data-tab=notifications])::before{opacity:0}
+  .family-navigation button[aria-current=page]{background:none;box-shadow:none;color:var(--color-red-600)}
+  .family-badge{position:absolute;right:0;top:0;background:var(--color-red-600);color:white;font-size:10px;line-height:17px;min-width:17px;border-radius:12px;font-weight:700}
+  .family-header .club-tools button{width:40px;height:40px}
+  .family-container .class-lens{min-height:0;gap:14px}
+  .family-container .class-title{font-size:18px;letter-spacing:-.025em}
+  .family-container .class-times{border-top:1px solid var(--rim);padding-top:12px}
+  .family-container .class-times + .class-times{border:0;padding-top:0}
+  .family-home .settings-tile>summary{min-height:0;display:grid;grid-template-columns:auto 1fr;gap:3px 12px;align-items:center}
+  .family-home .settings-tile-icon{grid-row:span 2}
+  .family-home .settings-tile strong{font-size:15px}
+  .family-home .settings-tile p {overflow-wrap:anywhere}
+  @media(max-width:380px){
+    .family-header .club-tools button{width:34px}
+    .family-header>div:first-child{gap:6px;min-width:0}
+    .family-header{gap:5px}
+    .family-header img{width:28px;height:28px}
+    .family-container{padding-inline:12px}
+  }
+  @media(prefers-reduced-motion:no-preference){
+    .family-navigation::before{transition:transform .39s cubic-bezier(.2,.86,.24,1.12),opacity .18s}
+    .family-navigation button svg,.club-tools button svg{transition:transform .3s cubic-bezier(.2,.8,.3,1.5)}
+    .family-navigation button[aria-current=page] svg{transform:translateY(-1px) scale(1.08)}
+    .family-header button[aria-busy=true] svg{animation:family-spin .8s linear infinite}
+    @keyframes family-spin{to{transform:rotate(360deg)}}
+    .family-heading,.family-container>section,.family-container>div:not([hidden]):not(.family-heading),.settings-tile[open]>.settings-tile-content,.family-home details[open]>div,[role=dialog][aria-modal=true]{
+      animation:family-enter .32s cubic-bezier(.18,.78,.22,1);
+    }
+    @keyframes family-enter{from{opacity:.25;translate:0 9px}to{opacity:1;translate:0 0}}
+    .class-directory>.class-lens,.settings-tile>summary{transition:box-shadow .22s,border-color .22s,translate .22s}
+    @media(hover:hover){
+      .class-directory>button.class-lens:hover,.settings-tile:not([open])>summary:hover{translate:0 -2px}
+    }
+  }
+  @media(prefers-reduced-transparency:reduce){
+    .family-navigation,.class-directory>.class-lens,.class-directory>.all-rosters{background:var(--club-panel);backdrop-filter:none;-webkit-backdrop-filter:none}
+  }
+}
