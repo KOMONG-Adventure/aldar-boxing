@@ -91,6 +91,8 @@ export async function POST(request: Request) {
   if (actor instanceof NextResponse) return actor;
   try {
     const body = await request.json();
+    const role = body.role === "child" ? "child" : "parent";
+    if(role==="child" && (!Array.isArray(body.studentIds)||body.studentIds.length!==1)) return NextResponse.json({error:"Нэг сурагч сонгоно уу."},{status:400});
     if (body.studentIds === undefined) body.studentIds = [];
     const username =
       typeof body.username === "string"
@@ -143,7 +145,7 @@ export async function POST(request: Request) {
       username,
       name: body.name.trim(),
       login_email: email,
-      role: "parent",
+      role, child_id:role==="child"?ids[0]:null,
     });
     if (profile.error) {
       await db.auth.admin.deleteUser(user);
@@ -152,7 +154,7 @@ export async function POST(request: Request) {
         { status: 400 },
       );
     }
-    const links = ids.length
+    const links = role==="parent" && ids.length
       ? await db
           .from("student_parent_links")
           .insert(ids.map((student_id) => ({ parent_id: user, student_id })))

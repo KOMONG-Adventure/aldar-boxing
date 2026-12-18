@@ -16,6 +16,7 @@ export default function PortalAdmin({
 }: {
   mode?: "people" | "accounts" | "send";
 }) {
+  const [accountRole,setAccountRole]=useState("parent");
   const [classes, setClasses] = useState<
     { id: string; title: string; coach: string; teacher_id: string | null }[]
   >([]);
@@ -344,7 +345,7 @@ export default function PortalAdmin({
                   headers: { "Content-Type": "application/json" },
                   body: JSON.stringify({
                     ...Object.fromEntries(new FormData(form)),
-                    studentIds: selected,
+                    studentIds: selected, role:accountRole,
                   }),
                 });
                 const d = await r.json();
@@ -367,7 +368,7 @@ export default function PortalAdmin({
               }
             }}
           >
-            <h2 className="font-bold">Эцэг эхийн аккаунт үүсгэх</h2>
+            <h2 className="font-bold">{accountRole==="child"?"Хүүхдийн":"Эцэг эхийн"} аккаунт үүсгэх</h2><label className="block">Аккаунтын төрөл<select aria-label="Аккаунтын төрөл" className={input} value={accountRole} onChange={e=>{setAccountRole(e.target.value);setSelected([])}}><option value="parent">Эцэг эх</option><option value="child">Хүүхэд</option></select></label>
             <label className="block text-sm">
               Нэр
               <input name="name" required maxLength={100} className={input} />
@@ -397,7 +398,7 @@ export default function PortalAdmin({
             </label>
             <fieldset>
               <legend className="text-sm font-semibold">
-                Бүртгэлтэй хүүхэд холбох · заавал биш ({selected.length})
+                {accountRole==="child"?"Сурагч сонгох · заавал":"Бүртгэлтэй хүүхэд холбох · заавал биш"} ({selected.length})
               </legend>
               <input
                 aria-label="Хүүхэд хайх"
@@ -408,6 +409,7 @@ export default function PortalAdmin({
               />
               <div className="mt-2 max-h-56 space-y-1 overflow-y-auto">
                 {students
+                  .filter(s=>accountRole!=="child"||!accounts.some(a=>a.child_id===s.id))
                   .filter((s) =>
                     (s.last_name + " " + s.name)
                       .toLowerCase()
@@ -424,7 +426,7 @@ export default function PortalAdmin({
                         onChange={(e) =>
                           setSelected(
                             e.target.checked
-                              ? [...selected, s.id]
+                              ? accountRole==="child"?[s.id]:[...selected, s.id]
                               : selected.filter((id) => id !== s.id),
                           )
                         }
@@ -435,7 +437,7 @@ export default function PortalAdmin({
               </div>
             </fieldset>
             <button
-              disabled={busy}
+              disabled={busy || (accountRole==="child" && selected.length!==1)}
               className="w-full rounded-xl bg-white p-3 font-bold text-black disabled:opacity-40"
             >
               {busy ? "Хүлээнэ үү…" : "Аккаунт үүсгэх"}
