@@ -38,11 +38,9 @@ export async function POST(request: Request) {
       const denied = await teacherAccess(request, true);
       if (denied) return denied;
       const token = randomBytes(32).toString("hex");
-      const { error } = await client
-        .from("teacher_invitations")
-        .insert({
-          token_hash: createHash("sha256").update(token).digest("hex"),
-        });
+      const { error } = await client.from("teacher_invitations").insert({
+        token_hash: createHash("sha256").update(token).digest("hex"),
+      });
       if (error) throw error;
       return NextResponse.json({ path: `/bagsh?invite=${token}` });
     }
@@ -57,36 +55,84 @@ export async function POST(request: Request) {
     const password = typeof body.password === "string" ? body.password : "";
     if (
       !/^[a-z0-9._-]{3,40}$/.test(username) ||
-      password.length < (["setup", "create"].includes(body.action) ? 10 : 1) ||
+      password.length <
+        (["setup", "create", "request"].includes(body.action) ? 10 : 1) ||
       password.length > 128
     ) {
       return NextResponse.json(
         {
-          error: ["setup", "create"].includes(body.action)
+          error: ["setup", "create", "request"].includes(body.action)
             ? "Нэвтрэх нэр 3–40 латин тэмдэгт, нууц үг 10–128 тэмдэгт байна."
             : "Нэвтрэх нэр болон нууц үгээ шалгана уу.",
         },
         { status: 400 },
       );
     }
-    if (body.action === "create") {
-      if (typeof body.name !== "string" || !body.name.trim() || body.name.length > 100)
-        return NextResponse.json({ error: "Багшийн нэрээ оруулна уу." }, { status: 400 });
+    if (body.action === "create" || body.action === "request") {
+      if (
+        body.action === "request" &&
+        (!["child", "parent"].includes(body.role) || !/^\d{8}$/.test(username))
+      )
+        return NextResponse.json(
+          { error: "Утасны 8 оронтой дугаар оруулна уу." },
+          { status: 400 },
+        );
+      if (
+        typeof body.name !== "string" ||
+        !body.name.trim() ||
+        body.name.length > 100
+      )
+        return NextResponse.json(
+          { error: "Багшийн нэрээ оруулна уу." },
+          { status: 400 },
+        );
+      if (body.action === "request") {
+        const check = await client
+          .from("teacher_profiles")
+          .select("user_id")
+          .eq("username", username)
+          .maybeSingle();
+        if (check.data)
+          return NextResponse.json(
+            { error: "Энэ дугаараар хүсэлт эсвэл данс бүртгэгдсэн байна." },
+            { status: 409 },
+          );
+      }
       const email = `${randomUUID()}@teachers.aldar.invalid`;
-      const { data, error } = await client.auth.admin.createUser({ email, password, email_confirm: true });
-      if (error || !data.user)
-        return NextResponse.json({ error: "Багшийн аккаунт үүсгэж чадсангүй. Нууц үгээ шалгана уу." }, { status: 400 });
-      const { error: profileError } = await client.from("teacher_profiles").insert({
-        user_id: data.user.id, username, name: body.name.trim(), login_email: email, role: "teacher",
+      const { data, error } = await client.auth.admin.createUser({
+        email,
+        password,
+        email_confirm: true,
       });
+      if (error || !data.user)
+        return NextResponse.json(
+          { error: "Багшийн аккаунт үүсгэж чадсангүй. Нууц үгээ шалгана уу." },
+          { status: 400 },
+        );
+      const { error: profileError } = await client
+        .from("teacher_profiles")
+        .insert({
+          user_id: data.user.id,
+          username,
+          name: body.name.trim(),
+          login_email: email,
+          role: body.action === "create" ? "teacher" : body.role,
+        });
       if (profileError) {
         await client.auth.admin.deleteUser(data.user.id);
-        return NextResponse.json({ error: profileError.code === "23505" ? "Энэ нэвтрэх нэр ашиглагдсан байна." : "Багшийн бүртгэл хадгалж чадсангүй." }, { status: 400 });
+        return NextResponse.json(
+          {
+            error:
+              profileError.code === "23505"
+                ? "Энэ нэвтрэх нэр ашиглагдсан байна."
+                : "Багшийн бүртгэл хадгалж чадсангүй.",
+          },
+          { status: 400 },
+        );
       }
       return NextResponse.json({ success: true, username }, { status: 201 });
     }
     if (body.action === "setup") {
-      const existingTeacher = await getTeacher();
       if (
         typeof body.invite !== "string" ||
         !/^[a-f0-9]{64}$/.test(body.invite)
@@ -130,7 +176,7 @@ export async function POST(request: Request) {
         await client.auth.admin.deleteUser(data.user.id);
         throw new Error("Урилга эсвэл нэвтрэх нэр ашиглагдсан байна.");
       }
-      if (existingTeacher) return NextResponse.json({ success: true });
+      return NextResponse.json({ success: true });
     }
     const { data: profile } = await client
       .from("teacher_profiles")

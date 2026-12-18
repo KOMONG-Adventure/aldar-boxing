@@ -67,7 +67,7 @@ export async function authorizeTeacher(request: Request, adminOnly = false, allo
       { status: 401 },
     );
   }
-  if (teacher.role === "parent" && !allowParent)
+  if (!["super_admin","teacher"].includes(teacher.role) && !allowParent)
     return NextResponse.json({ error: "Багшийн эрх шаардлагатай." }, { status: 403 });
   if (adminOnly && teacher.role !== "super_admin") {
     return NextResponse.json({ error: "Супер админы эрх шаардлагатай." }, { status: 403 });

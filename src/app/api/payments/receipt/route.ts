@@ -1,3 +1,4 @@
+import { imageType } from "@/lib/image-type";
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { teacherAccess } from "@/lib/teacher-auth";
@@ -9,13 +10,6 @@ const maxBytes = 4 * 1024 * 1024;
 function receiptId(request: Request) {
   const id = new URL(request.url).searchParams.get("paymentId") || "";
   return /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(id) ? id.toLowerCase() : null;
-}
-
-function imageType(bytes: Buffer) {
-  if (bytes.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]))) return ["image/png", "png"] as const;
-  if (bytes.subarray(0, 3).equals(Buffer.from([255, 216, 255]))) return ["image/jpeg", "jpg"] as const;
-  if (bytes.toString("ascii", 0, 4) === "RIFF" && bytes.toString("ascii", 8, 12) === "WEBP") return ["image/webp", "webp"] as const;
-  return null;
 }
 
 export async function GET(request: Request) {

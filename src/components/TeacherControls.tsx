@@ -26,7 +26,7 @@ export default function TeacherControls({ action, compact = false }: { action: "
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Бүртгэл үүсгэж чадсангүй.");
-      setSuccess(`${data.username} — багшийн аккаунт үүслээ.`);
+      setSuccess(`${data.username} — хүсэлт илгээгдлээ. Тохиргооноос зөвшөөрнө үү.`);
       setName(""); setUsername(""); setPassword("");
     } catch (e) {
       setError(e instanceof Error ? e.message : "Холболтын алдаа.");

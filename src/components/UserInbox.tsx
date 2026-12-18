@@ -3,17 +3,20 @@ import { useEffect, useRef, useState } from "react";
 type Notice = {
   id: string;
   title: string;
+  image?: string;
   message: string;
   created_at: string;
   read_at: string | null;
 };
-export default function UserInbox({onUnreadChange}: {onUnreadChange?: (count:number)=>void} = {}) {
+export default function UserInbox({
+  onUnreadChange,
+}: { onUnreadChange?: (count: number) => void } = {}) {
   const [items, setItems] = useState<Notice[]>([]),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false);
   const seen = useRef<Set<string> | null>(null);
   useEffect(() => {
-    onUnreadChange?.(items.filter(item => !item.read_at).length);
+    onUnreadChange?.(items.filter((item) => !item.read_at).length);
   }, [items, onUnreadChange]);
   useEffect(() => {
     let active = true;
@@ -31,10 +34,14 @@ export default function UserInbox({onUnreadChange}: {onUnreadChange?: (count:num
         ) {
           for (const item of data as Notice[])
             if (!item.read_at && !seen.current.has(item.id))
-              new Notification(item.title, {
-                body: item.message,
-                tag: item.id,
-              });
+              try {
+                new Notification(item.title, {
+                  body: item.message,
+                  tag: item.id,
+                });
+              } catch {
+                /* Mobile browsers may only support service worker notifications. */
+              }
         }
         seen.current = new Set((data as Notice[]).map((n) => n.id));
         setItems(data);
@@ -99,6 +106,17 @@ export default function UserInbox({onUnreadChange}: {onUnreadChange?: (count:num
           <p className="mt-2 whitespace-pre-wrap break-words text-sm">
             {item.message}
           </p>
+          {item.image && (
+            <a href={item.image} target="_blank" rel="noopener noreferrer">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={item.image}
+                loading="lazy"
+                alt={item.title}
+                className="mt-3 max-h-60 rounded-xl object-contain"
+              />
+            </a>
+          )}
           <time className="mt-3 block text-xs text-zinc-400">
             {new Date(item.created_at).toLocaleString("mn-MN", {
               timeZone: "Asia/Ulaanbaatar",

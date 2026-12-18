@@ -4,6 +4,9 @@ import Image from "next/image";
 import ClubInstall from "./ClubInstall";
 
 export default function TeacherLogin({ invite }: { invite: string }) {
+  const [submitted, done] = useState(false);
+  const [requesting, toggle] = useState(false);
+  const signup = invite || requesting;
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   useEffect(() => {
@@ -31,11 +34,18 @@ export default function TeacherLogin({ invite }: { invite: string }) {
               body: JSON.stringify({
                 ...fields,
                 invite,
-                action: invite ? "setup" : "login",
+                action: invite ? "setup" : requesting ? "request" : "login",
               }),
             });
             const data = await response.json();
             if (!response.ok) throw new Error(data.error);
+            if (signup) {
+              done(true);
+              setError(
+                "Хүсэлт илгээгдлээ. Супер админ зөвшөөрсний дараа нэвтэрнэ үү.",
+              );
+              return;
+            }
             window.location.replace("/");
           } catch (e) {
             setError(
@@ -47,15 +57,25 @@ export default function TeacherLogin({ invite }: { invite: string }) {
         }}
       >
         <div className="flex items-center gap-3">
-          <Image src="/aldar-club-logo.webp" width={52} height={52} alt="" unoptimized />
+          <Image
+            src="/aldar-club-logo.webp"
+            width={52}
+            height={52}
+            alt=""
+            unoptimized
+          />
           <p className="text-sm font-bold tracking-wide">ALDAR BOXING CLUB</p>
         </div>
         <h1 className="font-bold text-2xl tracking-tight">
-          {invite ? "Багшийн эрх үүсгэх" : "Нэвтрэх"}
+          {invite
+            ? "Багшийн эрх үүсгэх"
+            : requesting
+              ? "Эрхийн хүсэлт"
+              : "Нэвтрэх"}
         </h1>
-        {invite && (
+        {signup && (
           <label className="block text-sm">
-            Багшийн нэр
+            Овог нэр
             <input
               name="name"
               required
@@ -66,7 +86,7 @@ export default function TeacherLogin({ invite }: { invite: string }) {
           </label>
         )}
         <label className="block text-sm">
-          Нэвтрэх нэр
+          {requesting ? "Утасны дугаар · Нэвтрэх нэр" : "Нэвтрэх нэр"}
           <input
             name="username"
             required
@@ -75,9 +95,20 @@ export default function TeacherLogin({ invite }: { invite: string }) {
             className="mt-2 w-full rounded-xl border border-zinc-700 bg-zinc-950 p-3"
           />
         </label>
-        {invite && (
+        {signup && (
           <p className="text-xs text-zinc-400">
-            3–40 латин үсэг, тоо ашиглана.
+            {requesting ? (
+              <select
+                name="role"
+                aria-label="Эрх"
+                className="w-full rounded-xl bg-[var(--club-raised)] p-3 text-sm"
+              >
+                <option value="child">Хүүхэд</option>
+                <option value="parent">Эцэг эх</option>
+              </select>
+            ) : (
+              "3–40 латин үсэг, тоо ашиглана."
+            )}
           </p>
         )}
         <label className="block text-sm">
@@ -86,32 +117,54 @@ export default function TeacherLogin({ invite }: { invite: string }) {
             name="password"
             type="password"
             required
-            minLength={invite ? 10 : undefined}
+            minLength={signup ? 10 : undefined}
             maxLength={128}
-            autoComplete={invite ? "new-password" : "current-password"}
+            autoComplete={signup ? "new-password" : "current-password"}
             className="mt-2 w-full rounded-xl border border-zinc-700 bg-zinc-950 p-3"
           />
         </label>
-        {invite && (
+        {signup && (
           <p className="text-xs text-zinc-400">
             Нууц үг хамгийн багадаа 10 тэмдэгт байна.
           </p>
         )}
         {error && (
-          <p role="alert" className="text-sm text-red-400">
+          <p
+            role="alert"
+            className={
+              submitted ? "text-sm text-emerald-500" : "text-sm text-red-400"
+            }
+          >
             {error}
           </p>
         )}
         <button
-          disabled={busy}
+          disabled={busy || submitted}
           className="w-full rounded-xl bg-red-600 p-3 font-bold disabled:opacity-50"
         >
-          {busy ? "Түр хүлээнэ үү…" : invite ? "Эрх үүсгэж нэвтрэх" : "Нэвтрэх"}
+          {submitted
+            ? "Илгээгдсэн"
+            : busy
+              ? "Түр хүлээнэ үү…"
+              : signup
+                ? "Хүсэлт илгээх"
+                : "Нэвтрэх"}
         </button>
-        {!invite && <p className="text-center text-sm text-zinc-400">Нэвтрэх эрх авах бол клубийн админтай холбогдоно уу.</p>}
-        {invite && (
+        {!signup && (
+          <button
+            type="button"
+            className="w-full py-2 text-sm"
+            onClick={() => {
+              toggle(true);
+              setError("");
+            }}
+          >
+            Эрх авах хүсэлт гаргах
+          </button>
+        )}
+        {signup && (
           <a className="block text-center text-sm text-zinc-400" href="/bagsh">
-            Багшийн эрхээр нэвтрэх
+            Нэвтрэх рүү буцах
           </a>
         )}
         {!invite && <ClubInstall />}

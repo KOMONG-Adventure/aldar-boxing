@@ -1,3 +1,4 @@
+import ChildPortal from "@/components/ChildPortal";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import HomeDashboard from "@/components/HomeDashboard";
@@ -7,6 +8,7 @@ import ParentDashboard from "@/components/ParentDashboard";
 async function TeacherDashboard() {
   const teacher = await getTeacher();
   if (!teacher) redirect("/bagsh");
+  if (teacher.role === "child") return <ChildPortal />;
   if (teacher.role === "parent") return <ParentDashboard />;
   return <HomeDashboard canManageFinance={teacher.role === "super_admin"} />;
 }

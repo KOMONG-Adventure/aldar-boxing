@@ -1,0 +1,54 @@
+import { NextResponse } from "next/server";
+import { authorizeTeacher } from "@/lib/teacher-auth";
+import { getSupabaseAdmin } from "@/lib/supabase/server";
+
+async function handle(request: Request) {
+  const actor = await authorizeTeacher(request, false, true);
+  if (actor instanceof NextResponse) return actor;
+  const fail = (status: number) =>
+    NextResponse.json(
+      { error: "Чат эсвэл ангийн мэдээллийг шалгана уу." },
+      { status },
+    );
+  if (!["teacher", "child"].includes(actor.role)) return fail(403);
+  const db = getSupabaseAdmin();
+  const child = actor.role === "child";
+  const peer = new URL(request.url).searchParams.get("peer");
+  const from = child ? "child_id" : "teacher_id",
+    to = child ? "teacher_id" : "child_id";
+  const classes = await db
+    .from("child_classes")
+    .select("*")
+    .eq(from, actor.user_id);
+  if (classes.error) return fail(503);
+  if (!peer)
+    return request.method === "GET"
+      ? NextResponse.json(classes.data)
+      : fail(400);
+  if (!classes.data.some((c) => c[to] === peer)) return fail(403);
+  if (request.method === "POST") {
+    const { message } = await request.json();
+    if (typeof message !== "string" || !message.trim() || message.length > 1000)
+      return fail(400);
+    const sent = await db
+      .from("club_messages")
+      .insert({
+        [from]: actor.user_id,
+        [to]: peer,
+        from_child: child,
+        message: message.trim(),
+      });
+    return sent.error ? fail(503) : NextResponse.json({ success: true });
+  }
+  const messages = await db
+    .from("club_messages")
+    .select("id,message,from_child,created_at")
+    .eq(from, actor.user_id)
+    .eq(to, peer)
+    .order("created_at", { ascending: false })
+    .limit(100);
+  return messages.error
+    ? fail(503)
+    : NextResponse.json(messages.data.reverse());
+}
+export { handle as GET, handle as POST };

@@ -5,11 +5,40 @@ type Account = {
   user_id: string;
   name: string;
   username: string;
-  role: "super_admin" | "teacher" | "parent";
+  role: "super_admin" | "teacher" | "parent" | "child";
+  pending: boolean;
+  child_id: string | null;
   enabled: boolean;
 };
 type StudentLink = { parent_id: string; student_id: string };
-export default function PortalAdmin() {
+export default function PortalAdmin({
+  mode = "people",
+}: {
+  mode?: "people" | "accounts" | "send";
+}) {
+  const [classes, setClasses] = useState<
+    { id: string; title: string; coach: string; teacher_id: string | null }[]
+  >([]);
+  const [revision, reload] = useState(0);
+  async function update(body: Record<string, string>) {
+    setBusy(true);
+    setNotice("");
+    setError("");
+    try {
+      const r = await fetch("/api/parent-accounts", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      if (!r.ok) throw Error((await r.json()).error);
+      reload((v) => v + 1);
+      setNotice("Хадгаллаа.");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Алдаа.");
+    } finally {
+      setBusy(false);
+    }
+  }
   const [students, setStudents] = useState<Student[]>([]),
     [accounts, setAccounts] = useState<Account[]>([]),
     [links, setLinks] = useState<StudentLink[]>([]),
@@ -21,31 +50,36 @@ export default function PortalAdmin() {
     [busy, setBusy] = useState(false),
     [search, setSearch] = useState("");
   useEffect(() => {
+    if (mode === "send") return;
     fetch("/api/parent-accounts")
       .then(async (r) => {
         const d = await r.json();
         if (!r.ok) throw new Error(d.error);
         setStudents(d.students);
+        setClasses(d.classes);
         setAccounts(d.accounts);
         setLinks(d.links);
         setCurrentUserId(d.currentUserId);
       })
       .catch((e) => setError(e.message));
-  }, []);
+  }, [revision, mode]);
   const input =
     "mt-1 w-full rounded-xl border border-zinc-700 bg-[var(--club-background)] p-3";
   return (
-      <div className="people-panel space-y-5">
-        {error && <p role="alert">{error}</p>}
-        {notice && <p role="status">{notice}</p>}
-        {(["super_admin", "teacher", "parent"] as const).map((role) => (
+    <div className="people-panel space-y-5">
+      {error && <p role="alert">{error}</p>}
+      {notice && <p role="status">{notice}</p>}
+      {mode === "people" &&
+        (["super_admin", "teacher", "parent", "child"] as const).map((role) => (
           <section key={role} className="space-y-2">
             <h2 className="font-bold">
               {role === "super_admin"
                 ? "Супер админ"
                 : role === "teacher"
                   ? "Багш"
-                  : "Эцэг эх"}{" "}
+                  : role === "child"
+                    ? "Хүүхэд"
+                    : "Эцэг эх"}{" "}
               ({accounts.filter((a) => a.role === role).length})
             </h2>
             {accounts
@@ -56,7 +90,10 @@ export default function PortalAdmin() {
                   className="rounded-2xl border border-zinc-800 bg-[var(--club-panel)] p-4"
                 >
                   <div className="flex items-center justify-between gap-3">
-                    <h3 className="font-semibold">{account.name}</h3>
+                    <h3 className="font-semibold">
+                      {account.name}
+                      {account.pending ? " · Хүлээгдэж буй" : ""}
+                    </h3>
                     {account.user_id === currentUserId ? (
                       <span className="text-xs text-zinc-400">Та</span>
                     ) : (
@@ -165,118 +202,248 @@ export default function PortalAdmin() {
             )}
           </section>
         ))}
-        <form
-          className="space-y-4 rounded-2xl border border-zinc-800 p-5"
-          onSubmit={async (e) => {
-            e.preventDefault();
-            const form = e.currentTarget;
-            setBusy(true);
-            setError("");
-            setNotice("");
-            try {
-              const r = await fetch("/api/parent-accounts", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                  ...Object.fromEntries(new FormData(form)),
-                  studentIds: selected,
-                }),
-              });
-              const d = await r.json();
-              if (!r.ok) throw new Error(d.error);
-              form.reset();
-              setSelected([]);
-              setNotice(
-                "Эцэг эхийн аккаунт үүслээ. Нэгдсэн нэвтрэх хуудсаар орно.",
-              );
-              const list = await fetch("/api/parent-accounts");
-              const data = await list.json();
-              if (list.ok) {
-                setAccounts(data.accounts);
-                setLinks(data.links);
-                setStudents(data.students);
-              }
-            } catch (e) {
-              setError(e instanceof Error ? e.message : "Алдаа.");
-            } finally {
-              setBusy(false);
-            }
-          }}
-        >
-          <h2 className="font-bold">Эцэг эхийн аккаунт үүсгэх</h2>
-          <label className="block text-sm">
-            Нэр
-            <input name="name" required maxLength={100} className={input} />
-          </label>
-          <label className="block text-sm">
-            Нэвтрэх нэр
-            <input
-              name="username"
-              required
-              minLength={3}
-              maxLength={40}
-              autoComplete="off"
-              className={input}
-            />
-          </label>
-          <label className="block text-sm">
-            Нууц үг
-            <input
-              name="password"
-              required
-              type="password"
-              minLength={10}
-              maxLength={128}
-              autoComplete="new-password"
-              className={input}
-            />
-          </label>
-          <fieldset>
-            <legend className="text-sm font-semibold">
-              Бүртгэлтэй хүүхэд холбох · заавал биш ({selected.length})
-            </legend>
-            <input
-              aria-label="Хүүхэд хайх"
-              placeholder="Хүүхдийн нэрээр хайх"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className={input}
-            />
-            <div className="mt-2 max-h-56 space-y-1 overflow-y-auto">
-              {students
-                .filter((s) =>
-                  (s.last_name + " " + s.name)
-                    .toLowerCase()
-                    .includes(search.toLowerCase()),
-                )
-                .map((s) => (
-                  <label
-                    key={s.id}
-                    className="flex items-center gap-3 rounded-xl p-2 text-sm"
-                  >
-                    <input
-                      type="checkbox"
-                      checked={selected.includes(s.id)}
-                      onChange={(e) =>
-                        setSelected(
-                          e.target.checked
-                            ? [...selected, s.id]
-                            : selected.filter((id) => id !== s.id),
+      {mode === "accounts" && (
+        <>
+          <section className="space-y-3">
+            <button
+              type="button"
+              className="float-right text-xs underline"
+              onClick={() => reload((v) => v + 1)}
+            >
+              Шинэчлэх
+            </button>
+            <h3 className="font-bold">
+              Эрхийн хүсэлт · {accounts.filter((a) => a.pending).length}
+            </h3>
+            {accounts
+              .filter((a) => a.pending)
+              .map((a) => (
+                <form
+                  key={a.user_id}
+                  className="space-y-2 rounded-xl border border-zinc-700 p-3"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    void update({
+                      id: a.user_id,
+                      action: "approve",
+                      studentId: String(
+                        new FormData(e.currentTarget).get("student") || "",
+                      ),
+                    });
+                  }}
+                >
+                  <strong>{a.name}</strong>
+                  <p>
+                    {a.username} ·{" "}
+                    {
+                      {
+                        teacher: "Багш",
+                        child: "Хүүхэд",
+                        parent: "Эцэг эх",
+                        super_admin: "Админ",
+                      }[a.role]
+                    }
+                  </p>
+                  {a.role === "parent" && (
+                    <p>
+                      Холбосон хүүхэд ·{" "}
+                      {students
+                        .filter((s) =>
+                          links.some(
+                            (l) =>
+                              l.parent_id === a.user_id &&
+                              l.student_id === s.id,
+                          ),
                         )
-                      }
-                    />
-                    {s.last_name} {s.name}
-                  </label>
-                ))}
-            </div>
-          </fieldset>
-          <button
-            disabled={busy}
-            className="w-full rounded-xl bg-white p-3 font-bold text-black disabled:opacity-40"
+                        .map((s) => s.last_name + " " + s.name)
+                        .join(", ") || "Байхгүй"}
+                    </p>
+                  )}
+                  {a.role === "child" && (
+                    <select
+                      className={input}
+                      name="student"
+                      required
+                      defaultValue=""
+                    >
+                      <option value="">Сурагчтай холбох</option>
+                      {students
+                        .filter(
+                          (s) => !accounts.some((x) => x.child_id === s.id),
+                        )
+                        .map((s) => (
+                          <option key={s.id} value={s.id}>
+                            {s.last_name} {s.name}
+                          </option>
+                        ))}
+                    </select>
+                  )}
+                  <div className="flex gap-4">
+                    <button
+                      disabled={busy}
+                      className="rounded-xl bg-emerald-700 px-3 py-2 text-white"
+                    >
+                      Зөвшөөрөх
+                    </button>
+                    <button
+                      disabled={busy}
+                      type="button"
+                      onClick={() => {
+                        if (confirm("Хүсэлтийг татгалзах уу?"))
+                          void update({ id: a.user_id, action: "reject" });
+                      }}
+                    >
+                      Татгалзах
+                    </button>
+                  </div>
+                </form>
+              ))}
+            <details>
+              <summary className="cursor-pointer py-2 font-bold">
+                Ангийн чат · Багш холбох
+              </summary>
+              {classes.map((c) => (
+                <label key={c.id} className="mt-3 block">
+                  {c.title} · {c.coach}
+                  <select
+                    disabled={busy}
+                    className={input}
+                    value={c.teacher_id || ""}
+                    onChange={(e) =>
+                      void update({
+                        action: "assign",
+                        id: c.id,
+                        teacherId: e.target.value,
+                      })
+                    }
+                  >
+                    <option value="">Багш сонгох</option>
+                    {accounts
+                      .filter((a) => a.role === "teacher" && a.enabled)
+                      .map((a) => (
+                        <option key={a.user_id} value={a.user_id}>
+                          {a.name} · {a.username}
+                        </option>
+                      ))}
+                  </select>
+                </label>
+              ))}
+            </details>
+          </section>
+          <form
+            className="space-y-4 rounded-2xl border border-zinc-800 p-5"
+            onSubmit={async (e) => {
+              e.preventDefault();
+              const form = e.currentTarget;
+              setBusy(true);
+              setError("");
+              setNotice("");
+              try {
+                const r = await fetch("/api/parent-accounts", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({
+                    ...Object.fromEntries(new FormData(form)),
+                    studentIds: selected,
+                  }),
+                });
+                const d = await r.json();
+                if (!r.ok) throw new Error(d.error);
+                form.reset();
+                setSelected([]);
+                setNotice("Хүсэлт илгээгдлээ. Дээрх жагсаалтаас зөвшөөрнө үү.");
+                const list = await fetch("/api/parent-accounts");
+                const data = await list.json();
+                if (list.ok) {
+                  setLinks(data.links);
+                  setAccounts(data.accounts);
+                  setLinks(data.links);
+                  setStudents(data.students);
+                }
+              } catch (e) {
+                setError(e instanceof Error ? e.message : "Алдаа.");
+              } finally {
+                setBusy(false);
+              }
+            }}
           >
-            {busy ? "Хүлээнэ үү…" : "Аккаунт үүсгэх"}
-          </button>
-        </form>
+            <h2 className="font-bold">Эцэг эхийн аккаунт үүсгэх</h2>
+            <label className="block text-sm">
+              Нэр
+              <input name="name" required maxLength={100} className={input} />
+            </label>
+            <label className="block text-sm">
+              Нэвтрэх нэр
+              <input
+                name="username"
+                required
+                minLength={3}
+                maxLength={40}
+                autoComplete="off"
+                className={input}
+              />
+            </label>
+            <label className="block text-sm">
+              Нууц үг
+              <input
+                name="password"
+                required
+                type="password"
+                minLength={10}
+                maxLength={128}
+                autoComplete="new-password"
+                className={input}
+              />
+            </label>
+            <fieldset>
+              <legend className="text-sm font-semibold">
+                Бүртгэлтэй хүүхэд холбох · заавал биш ({selected.length})
+              </legend>
+              <input
+                aria-label="Хүүхэд хайх"
+                placeholder="Хүүхдийн нэрээр хайх"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className={input}
+              />
+              <div className="mt-2 max-h-56 space-y-1 overflow-y-auto">
+                {students
+                  .filter((s) =>
+                    (s.last_name + " " + s.name)
+                      .toLowerCase()
+                      .includes(search.toLowerCase()),
+                  )
+                  .map((s) => (
+                    <label
+                      key={s.id}
+                      className="flex items-center gap-3 rounded-xl p-2 text-sm"
+                    >
+                      <input
+                        type="checkbox"
+                        checked={selected.includes(s.id)}
+                        onChange={(e) =>
+                          setSelected(
+                            e.target.checked
+                              ? [...selected, s.id]
+                              : selected.filter((id) => id !== s.id),
+                          )
+                        }
+                      />
+                      {s.last_name} {s.name}
+                    </label>
+                  ))}
+              </div>
+            </fieldset>
+            <button
+              disabled={busy}
+              className="w-full rounded-xl bg-white p-3 font-bold text-black disabled:opacity-40"
+            >
+              {busy ? "Хүлээнэ үү…" : "Аккаунт үүсгэх"}
+            </button>
+          </form>
+        </>
+      )}
+      {mode === "send" && (
         <form
           className="space-y-3 rounded-2xl border border-zinc-800 p-5"
           onSubmit={async (e) => {
@@ -288,8 +455,7 @@ export default function PortalAdmin() {
             try {
               const r = await fetch("/api/user-notifications", {
                 method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(Object.fromEntries(new FormData(form))),
+                body: new FormData(form),
               });
               const d = await r.json();
               if (!r.ok) throw new Error(d.error);
@@ -302,10 +468,19 @@ export default function PortalAdmin() {
             }
           }}
         >
-          <h2 className="font-bold">Мэдэгдэл илгээх</h2>
+          <label className="block">
+            Зураг · 3 МБ хүртэл
+            <input
+              className={input}
+              type="file"
+              name="image"
+              accept="image/png,image/jpeg,image/webp"
+            />
+          </label>
           <label className="block text-sm">
             Хүлээн авагч
             <select name="audience" className={input}>
+              <option value="child">Бүх хүүхэд</option>
               <option value="parent">Бүх эцэг эх</option>
               <option value="teacher">Бүх багш</option>
             </select>
@@ -331,6 +506,7 @@ export default function PortalAdmin() {
             {busy ? "Илгээж байна…" : "Илгээх"}
           </button>
         </form>
-      </div>
+      )}
+    </div>
   );
 }

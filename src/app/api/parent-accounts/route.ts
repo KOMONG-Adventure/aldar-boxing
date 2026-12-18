@@ -6,15 +6,16 @@ export async function GET(request: Request) {
   const actor = await authorizeTeacher(request, true);
   if (actor instanceof NextResponse) return actor;
   const db = getSupabaseAdmin();
-  const [accounts, students, links] = await Promise.all([
+  const [accounts, students, links, classes] = await Promise.all([
     db
       .from("teacher_profiles")
-      .select("user_id,username,name,role,enabled")
+      .select("user_id,username,name,role,enabled,pending,child_id")
       .order("name"),
     db.from("students").select("id,name,last_name").order("name"),
     db.from("student_parent_links").select("parent_id,student_id"),
+    db.from("sessions").select("id,title,coach,teacher_id"),
   ]);
-  if (accounts.error || students.error || links.error)
+  if (accounts.error || students.error || links.error || classes.error)
     return NextResponse.json(
       { error: "Мэдээлэл татаж чадсангүй." },
       { status: 503 },
@@ -22,6 +23,7 @@ export async function GET(request: Request) {
   return NextResponse.json(
     {
       accounts: accounts.data,
+      classes: classes.data,
       currentUserId: actor.user_id,
       parents: accounts.data.filter((a) => a.role === "parent"),
       students: students.data,
@@ -166,4 +168,70 @@ export async function POST(request: Request) {
       { status: 400 },
     );
   }
+}
+
+export async function PATCH(request: Request) {
+  const actor = await authorizeTeacher(request, true);
+  if (actor instanceof NextResponse) return actor;
+  const db = getSupabaseAdmin();
+  const fail = (error: string) => NextResponse.json({ error }, { status: 409 });
+  const { id, action, studentId, teacherId } = await request.json();
+  if (typeof id !== "string") return fail("Сонголтоо шалгана уу.");
+  if (action === "assign") {
+    if (teacherId) {
+      const teacher = await db
+        .from("teacher_profiles")
+        .select("name")
+        .eq("role", "teacher")
+        .eq("enabled", true)
+        .eq("user_id", teacherId)
+        .single();
+      if (!teacher.data) return fail("Багш олдсонгүй.");
+    }
+    const saved = await db
+      .from("sessions")
+      .update({ teacher_id: teacherId || null })
+      .eq("id", id)
+      .select("id")
+      .single();
+    return saved.error
+      ? fail("Холбож чадсангүй.")
+      : NextResponse.json({ success: true });
+  }
+  const profile = await db
+    .from("teacher_profiles")
+    .select("role")
+    .eq("user_id", id)
+    .eq("pending", true)
+    .single();
+  if (!profile.data || !["approve", "reject"].includes(action))
+    return fail("Хүсэлт шийдэгдсэн байна.");
+  const child = profile.data.role === "child" && action === "approve";
+  if (child && !studentId) return fail("Сурагчаа сонгоно уу.");
+  const saved = await db
+    .from("teacher_profiles")
+    .update({
+      pending: false,
+      enabled: action === "approve",
+      child_id: child ? studentId : null,
+    })
+    .eq("pending", true)
+    .eq("user_id", id)
+    .select("user_id")
+    .single();
+  if (saved.error)
+    return fail(
+      saved.error.code === "23505"
+        ? "Энэ сурагч эрхтэй байна."
+        : "Хүсэлт шинэчлэгдсэн байна.",
+    );
+  if (action === "reject") {
+    const removed = await db.auth.admin.deleteUser(id);
+    if (removed.error) return fail("Эрх идэвхгүй. Хүмүүс хэсгээс устгана уу.");
+  }
+  await db
+    .from("user_notifications")
+    .update({ read_at: new Date().toISOString() })
+    .eq("event_key", "request:" + id);
+  return NextResponse.json({ success: true });
 }
