@@ -1,5 +1,5 @@
 import "server-only";
-import webpush from "web-push";
+import { generateVAPIDKeys, sendNotification } from "web-push";
 import { getSupabaseAdmin } from "./supabase/server";
 
 export async function chatPushKeys(create = false) {
@@ -7,7 +7,7 @@ export async function chatPushKeys(create = false) {
   let result = await db.from("chat_push_keys").select("public_key,private_key").maybeSingle();
   if (result.error) throw result.error;
   if (!result.data && create) {
-    const keys = webpush.generateVAPIDKeys();
+    const keys = generateVAPIDKeys();
     const saved = await db.from("chat_push_keys").upsert({
       id: true, public_key: keys.publicKey, private_key: keys.privateKey,
     }, { onConflict: "id", ignoreDuplicates: true });
@@ -28,7 +28,7 @@ export async function sendChatPush(userId: string) {
   if (!keys) return;
   await Promise.all(data.map(async ({endpoint, subscription}) => {
     try {
-      await webpush.sendNotification(subscription, JSON.stringify({ title: "Шинэ зурвас" }), {
+      await sendNotification(subscription, JSON.stringify({ title: "Шинэ зурвас" }), {
         TTL: 3600,
         timeout: 5000,
         vapidDetails: { subject: "https://boxing-club-app-delta.vercel.app", publicKey: keys.public_key, privateKey: keys.private_key },
@@ -41,3 +41,4 @@ export async function sendChatPush(userId: string) {
     }
   }));
 }
+
