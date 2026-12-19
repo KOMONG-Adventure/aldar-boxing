@@ -35,14 +35,20 @@ export default function TeacherControls({ action, compact = false }: { action: "
   const run = async () => {
     setBusy(true);
     try {
+      const subscription = action === "logout" && "serviceWorker" in navigator
+        ? await navigator.serviceWorker.getRegistration().then(worker => worker?.pushManager?.getSubscription()).catch(() => null)
+        : null;
       const response = await fetch("/api/teacher", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action }),
+        body: JSON.stringify({ action, pushEndpoint: subscription?.endpoint }),
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Үйлдэл амжилтгүй.");
-      if (action === "logout") window.location.replace("/bagsh");
+      if (action === "logout") {
+        await subscription?.unsubscribe().catch(() => false);
+        window.location.replace("/bagsh");
+      }
       else {
         setLink(window.location.origin + data.path);
         setCopied(false);

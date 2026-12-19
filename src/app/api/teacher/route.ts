@@ -26,7 +26,11 @@ export async function POST(request: Request) {
     const body = await request.json();
     const client = getSupabaseAdmin();
     if (body.action === "logout") {
-      await getTeacher(true);
+      const actor = await getTeacher(true);
+      if (actor && typeof body.pushEndpoint === "string") {
+        const {error} = await client.from("chat_push_subscriptions").delete().eq("user_id",actor.user_id).eq("endpoint",body.pushEndpoint);
+        if (error) console.error("Chat push logout cleanup failed",error.code);
+      }
       const jar = await cookies();
       const token = jar.get("teacher_access")?.value;
       if (token) await client.auth.admin.signOut(token, "local");

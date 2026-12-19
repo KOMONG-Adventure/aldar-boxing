@@ -22,8 +22,8 @@ import {
 } from "lucide-react";
 import { Member, SessionItem, AttendanceRecord, AppNotification, AppSettings, FinancialLog } from "@/lib/db";
 
-export default function Home({ canManageFinance, teacherId, openPeople = false }: { canManageFinance: boolean; openPeople?: boolean; teacherId?: string }) {
-  const [activeTab, setActiveTab] = useState<"members" | "schedule" | "billing" | "finance" | "people" | "chat">(openPeople && canManageFinance ? "people" : canManageFinance?"members":"schedule");
+export default function Home({ canManageFinance, teacherId, openChat = false, openPeople = false }: { canManageFinance: boolean; openPeople?: boolean; teacherId?: string; openChat?: boolean }) {
+  const [activeTab, setActiveTab] = useState<"members" | "schedule" | "billing" | "finance" | "people" | "chat">(openPeople && canManageFinance ? "people" : canManageFinance?"members":openChat?"chat":"schedule");
   const [direction, setDirection] = useState<"forward" | "back" | null>(null);
   function switchTab(id: typeof activeTab, button: HTMLButtonElement) {
     if (id === activeTab) return;

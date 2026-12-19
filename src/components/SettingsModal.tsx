@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import PortalAdmin from "./PortalAdmin";
+import ChatPushControl from "./ChatPushControl";
 import ChildPortal from "./ChildPortal";
 import TeacherControls from "./TeacherControls";
 import AppearanceControl from "./AppearanceControl";
@@ -94,6 +95,7 @@ export default function SettingsModal({
                 {admin && <TeacherControls action="invite" />}
 
                 <TeacherControls action="logout" />
+                <ChatPushControl />
               </div>
               {admin ? (
                 <div className="settings-tiles">

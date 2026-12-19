@@ -1,4 +1,5 @@
-import { NextResponse } from "next/server";
+import { sendChatPush } from "@/lib/chat-push";
+import { after, NextResponse } from "next/server";
 import { authorizeTeacher } from "@/lib/teacher-auth";
 import { getSupabaseAdmin } from "@/lib/supabase/server";
 
@@ -22,7 +23,10 @@ async function handle(request: Request) {
     .eq(from, actor.user_id);
   const families = actor.role === "child" ? {data: [],error:null} : await db.from("family_chat_classes").select("*").eq(from,actor.user_id);
   const contacts = [...(classes.data ?? []),...(families.data ?? [])];
-  if (classes.error || families.error) return fail(503);
+  if (classes.error || families.error) {
+    console.error("Chat contacts lookup failed", classes.error?.code, families.error?.code);
+    return NextResponse.json({error:"Чатын жагсаалт ачаалсангүй. Дахин оролдоно уу."},{status:503});
+  }
   if (
     new URL(request.url).searchParams.has("attendance") &&
     child &&
@@ -56,7 +60,9 @@ async function handle(request: Request) {
       from_child: child,
       message: message.trim(),
     });
-    return sent.error ? fail(503) : NextResponse.json({ success: true });
+    if (sent.error) return fail(503);
+    after(() => sendChatPush(peer).catch(() => console.error("Chat push dispatch failed")));
+    return NextResponse.json({ success: true });
   }
   const messages = await db
     .from("club_messages")

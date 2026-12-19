@@ -5,15 +5,19 @@ import HomeDashboard from "@/components/HomeDashboard";
 import { getTeacher } from "@/lib/teacher-auth";
 import ParentDashboard from "@/components/ParentDashboard";
 
-async function TeacherDashboard() {
+async function TeacherDashboard({openChat}:{openChat:boolean}) {
   const teacher = await getTeacher();
   if (!teacher) redirect("/bagsh");
-  if (teacher.role === "child") return <ParentDashboard />;
-  if (teacher.role === "parent") return <ParentDashboard />;
-  return <HomeDashboard teacherId={teacher.user_id} canManageFinance={teacher.role === "super_admin"} />;
+  if (teacher.role === "child") return <ParentDashboard openChat={openChat} />;
+  if (teacher.role === "parent") return <ParentDashboard openChat={openChat} />;
+  return <HomeDashboard openChat={openChat} teacherId={teacher.user_id} canManageFinance={teacher.role === "super_admin"} />;
 }
 
-export default function Home() {
+async function DashboardRoute({searchParams}:{searchParams:Promise<{tab?:string}>}) {
+  return <TeacherDashboard openChat={(await searchParams).tab==="chat"} />;
+}
+
+export default function Home({searchParams}:{searchParams:Promise<{tab?:string}>}) {
   return (
     <Suspense
       fallback={
@@ -22,7 +26,7 @@ export default function Home() {
         </main>
       }
     >
-      <TeacherDashboard />
+      <DashboardRoute searchParams={searchParams} />
     </Suspense>
   );
 }

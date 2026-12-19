@@ -141,14 +141,19 @@ export default function ChildPortal({
     [peer, pick] = useState(""),
     [error, report] = useState(""),
     [count, unread] = useState(0);
+  const [contactAttempt, retryContacts] = useState(0);
+  const [contactError, setContactError] = useState("");
   useEffect(() => {
-    fetch("/api/class-chat")
+    const controller = new AbortController();
+    fetch("/api/class-chat",{cache:"no-store",signal:controller.signal})
       .then(async (r) => {
-        if (!r.ok) throw Error();
-        set(await r.json());
+        const data = await r.json();
+        if (!r.ok) throw Error(data.error || "Чат ачаалсангүй.");
+        if (!controller.signal.aborted) set(data);
       })
-      .catch(() => report("Анги татаж чадсангүй."));
-  }, []);
+      .catch(error => {if(!controller.signal.aborted)setContactError(error.message);});
+    return () => controller.abort();
+  }, [contactAttempt]);
   const [attendance, saveAttendance] = useState<
     {
       id: string;
@@ -179,6 +184,7 @@ export default function ChildPortal({
       );
   });
   const current = (peers.has(peer) ? peer : "") || Array.from(peers.keys())[0];
+  if (contactError) return <div className="space-y-2"><p role="alert">{contactError}</p><button type="button" className="min-h-11 rounded-xl border px-4" onClick={() => {setContactError("");retryContacts(n=>n+1);}}>Дахин оролдох</button></div>;
   if (teacher) {
     if (error) return <p role="alert">{error}</p>;
     if (!classes) return <p role="status">Уншиж байна…</p>;

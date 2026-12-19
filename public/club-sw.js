@@ -11,3 +11,15 @@ self.addEventListener("fetch", event => {
     { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" }, status: 503 }
   )));
 });
+self.addEventListener("push", event => {
+  event.waitUntil(self.registration.showNotification("Шинэ зурвас", {
+    body: "ALDAR BOXING CLUB · Чатаа нээнэ үү.",
+    icon: "/aldar-192.png",
+    tag: "aldar-chat",
+    data: { url: "/?tab=chat" }
+  }));
+});
+self.addEventListener("notificationclick", event => {
+  event.notification.close();
+  event.waitUntil(self.clients.openWindow(event.notification.data?.url || "/"));
+});

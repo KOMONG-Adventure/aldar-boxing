@@ -19,6 +19,7 @@ import { useEffect, useState } from "react";
 import TeacherControls from "./TeacherControls";
 import AppearanceControl from "./AppearanceControl";
 import ClubInstall from "./ClubInstall";
+import ChatPushControl from "./ChatPushControl";
 import ChildPortal from "./ChildPortal";
 import UserInbox from "./UserInbox";
 import AddMemberModal from "./AddMemberModal";
@@ -89,8 +90,8 @@ const labels: Record<string, string> = {
   district: "Дүүрэг",
   address_detail: "Хаяг",
 };
-export default function ParentDashboard() {
-  const [tab, setTab] = useState("classes"),
+export default function ParentDashboard({openChat=false}:{openChat?:boolean}) {
+  const [tab, setTab] = useState(openChat ? "chat" : "classes"),
     [data, setData] = useState<Data | null>(null),
     [error, setError] = useState(""),
     [notice, setNotice] = useState(""),
@@ -670,31 +671,7 @@ export default function ParentDashboard() {
             >
               {busy ? "Хадгалж байна…" : "Хадгалах"}
             </button>
-            <button
-              type="button"
-              className="w-full rounded-xl border border-zinc-700 p-3 text-sm"
-              onClick={async () => {
-                if (typeof Notification === "undefined") {
-                  setNotice("Энэ хөтөч системийн мэдэгдэл дэмжихгүй.");
-                  return;
-                }
-                const permission = await Notification.requestPermission();
-                localStorage.setItem(
-                  "aldar-browser-notifications",
-                  String(permission === "granted"),
-                );
-                setNotice(
-                  permission === "granted"
-                    ? "Сайт нээлттэй үед мэдэгдэл харуулна."
-                    : "Мэдэгдлийг сайтын цэснээс харна.",
-                );
-              }}
-            >
-              Хөтчийн мэдэгдэл зөвшөөрөх
-            </button>
-            <p className="text-xs text-zinc-400">
-              Мэдэгдэл сайт нээлттэй үед шинэчлэгдэнэ. SMS илгээхгүй.
-            </p>
+            <ChatPushControl />
           </form>
         )}
         </div>
