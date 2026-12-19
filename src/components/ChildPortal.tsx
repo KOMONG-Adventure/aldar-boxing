@@ -168,6 +168,8 @@ export default function ChildPortal({
       })
       .catch(() => report("Ирц татаж чадсангүй."));
   }, [teacher, chatOnly]);
+  const [search, setSearch] = useState("");
+  const [selectedContact, setSelectedContact] = useState<ClassInfo | null>(null);
   const peers = new Map<string, string>();
   classes?.forEach((c) => {
     if (c.teacher_id)
@@ -177,6 +179,57 @@ export default function ChildPortal({
       );
   });
   const current = (peers.has(peer) ? peer : "") || Array.from(peers.keys())[0];
+  if (teacher) {
+    if (error) return <p role="alert">{error}</p>;
+    if (!classes) return <p role="status">Уншиж байна…</p>;
+    if (selectedContact) {
+      return (
+        <section className="space-y-4">
+          <button type="button" className="min-h-11 px-1 text-sm font-semibold"
+            onClick={() => setSelectedContact(null)}>
+            ← Харилцагчид руу буцах
+          </button>
+          <header className="min-w-0 break-words">
+            <h3 className="font-bold">{selectedContact.child_name}</h3>
+            <p className="text-xs text-zinc-400">{selectedContact.title}</p>
+          </header>
+          <Thread key={selectedContact.child_id} peer={selectedContact.child_id} teacher />
+        </section>
+      );
+    }
+    const query = search.trim().toLocaleLowerCase("mn");
+    const contacts = [...new Map(classes.map(contact => [
+      JSON.stringify([contact.child_id, contact.child_name, contact.id]), contact,
+    ])).values()]
+      .filter(contact => contact.child_name.toLocaleLowerCase("mn").includes(query))
+      .sort((a, b) => a.child_name.localeCompare(b.child_name, "mn"));
+    return (
+      <section className="space-y-3">
+        <input type="search" aria-label="Хүүхдийн нэрээр хайх" placeholder="Хүүхдийн нэрээр хайх"
+          value={search} onChange={event => setSearch(event.target.value)}
+          className="min-h-11 w-full rounded-2xl border border-zinc-500/30 bg-[var(--club-panel)] px-4 text-base" />
+        {contacts.length === 0 && (
+          <p className="p-3 text-sm text-zinc-400">
+            {query ? "Хайлтад тохирох хүүхэд алга." : "Ангитай холбогдсон чатлах аккаунт алга."}
+          </p>
+        )}
+        <ul className="space-y-2">
+          {contacts.map(contact => (
+            <li key={JSON.stringify([contact.child_id, contact.child_name, contact.id])}
+              className="flex min-w-0 items-center justify-between gap-3 rounded-2xl border border-zinc-500/30 bg-[var(--club-panel)] p-3">
+              <div className="min-w-0 break-words">
+                <p className="text-sm font-semibold">{contact.child_name}</p>
+                <p className="mt-1 text-xs text-zinc-400">{contact.title}</p>
+              </div>
+              <button type="button" aria-label={contact.child_name + " — Чат"}
+                className="min-h-11 shrink-0 rounded-xl bg-blue-700 px-4 text-sm font-semibold text-white"
+                onClick={() => setSelectedContact(contact)}>Чат</button>
+            </li>
+          ))}
+        </ul>
+      </section>
+    );
+  }
   return (
     <div
       className={
