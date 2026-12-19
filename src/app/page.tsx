@@ -10,7 +10,7 @@ async function TeacherDashboard() {
   if (!teacher) redirect("/bagsh");
   if (teacher.role === "child") return <ParentDashboard />;
   if (teacher.role === "parent") return <ParentDashboard />;
-  return <HomeDashboard canManageFinance={teacher.role === "super_admin"} />;
+  return <HomeDashboard teacherId={teacher.user_id} canManageFinance={teacher.role === "super_admin"} />;
 }
 
 export default function Home() {

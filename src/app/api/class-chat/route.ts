@@ -10,9 +10,9 @@ async function handle(request: Request) {
       { error: "Чат эсвэл ангийн мэдээллийг шалгана уу." },
       { status },
     );
-  if (!["teacher", "child"].includes(actor.role)) return fail(403);
+  if (!["teacher", "child", "parent"].includes(actor.role)) return fail(403);
   const db = getSupabaseAdmin();
-  const child = actor.role === "child";
+  const child = actor.role !== "teacher";
   const peer = new URL(request.url).searchParams.get("peer");
   const from = child ? "child_id" : "teacher_id",
     to = child ? "teacher_id" : "child_id";
@@ -20,7 +20,9 @@ async function handle(request: Request) {
     .from("child_classes")
     .select("*")
     .eq(from, actor.user_id);
-  if (classes.error) return fail(503);
+  const families = actor.role === "child" ? {data: [],error:null} : await db.from("family_chat_classes").select("*").eq(from,actor.user_id);
+  const contacts = [...(classes.data ?? []),...(families.data ?? [])];
+  if (classes.error || families.error) return fail(503);
   if (
     new URL(request.url).searchParams.has("attendance") &&
     child &&
@@ -41,11 +43,11 @@ async function handle(request: Request) {
   }
   if (!peer)
     return request.method === "GET"
-      ? NextResponse.json(classes.data)
+      ? NextResponse.json(contacts)
       : fail(400);
-  if (!classes.data.some((c) => c[to] === peer)) return fail(403);
+  if (!contacts.some((c) => c[to] === peer)) return fail(403);
   if (request.method === "POST") {
-    const { message } = await request.json();
+    const { message } = (await request.json().catch(() => null)) ?? {};
     if (typeof message !== "string" || !message.trim() || message.length > 1000)
       return fail(400);
     const sent = await db.from("club_messages").insert({

@@ -131,10 +131,12 @@ function Thread({ peer, teacher }: { peer: string; teacher: boolean }) {
 }
 export default function ChildPortal({
   teacher = false,
+  chatOnly = false,
 }: {
   teacher?: boolean;
+  chatOnly?: boolean;
 }) {
-  const [tab, select] = useState(teacher ? 2 : 0),
+  const [tab, select] = useState(teacher || chatOnly ? 2 : 0),
     [classes, set] = useState<ClassInfo[] | null>(null),
     [peer, pick] = useState(""),
     [error, report] = useState(""),
@@ -158,14 +160,14 @@ export default function ChildPortal({
     }[]
   >([]);
   useEffect(() => {
-    if (teacher) return;
+    if (teacher || chatOnly) return;
     fetch("/api/class-chat?attendance")
       .then(async (r) => {
         if (!r.ok) throw Error();
         saveAttendance(await r.json());
       })
       .catch(() => report("Ирц татаж чадсангүй."));
-  }, [teacher]);
+  }, [teacher, chatOnly]);
   const peers = new Map<string, string>();
   classes?.forEach((c) => {
     if (c.teacher_id)
@@ -174,14 +176,14 @@ export default function ChildPortal({
         (teacher ? c.child_name : c.teacher_name) + " · " + c.title,
       );
   });
-  const current = peer || Array.from(peers.keys())[0];
+  const current = (peers.has(peer) ? peer : "") || Array.from(peers.keys())[0];
   return (
     <div
       className={
-        teacher ? "space-y-3" : "mx-auto min-h-dvh max-w-xl space-y-5 px-4 py-7"
+        teacher || chatOnly ? "space-y-3" : "mx-auto min-h-dvh max-w-xl space-y-5 px-4 py-7"
       }
     >
-      {!teacher && (
+      {!teacher && !chatOnly && (
         <>
           <header className="flex items-center justify-between">
             <strong>{classes?.[0]?.child_name || "Миний булан"}</strong>
@@ -281,7 +283,7 @@ export default function ChildPortal({
         ) : (
           <p>
             {teacher
-              ? "Холбогдсон сурагч алга."
+              ? "Хариуцсан ангитай холбогдсон гэр бүлийн аккаунт алга."
               : "Ангийн багшийн чат холбогдоогүй байна."}
           </p>
         ))}

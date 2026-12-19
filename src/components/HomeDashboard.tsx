@@ -7,6 +7,7 @@ import PortalAdmin from "@/components/PortalAdmin";
 import NotificationsModal from "@/components/NotificationsModal";
 import SettingsModal from "@/components/SettingsModal";
 import MemberDetailModal from "@/components/MemberDetailModal";
+import ChildPortal from "@/components/ChildPortal";
 import AttendanceManager from "@/components/AttendanceManager";
 import AddSessionModal from "@/components/AddSessionModal";
 import PaymentOverview from "@/components/PaymentOverview";
@@ -17,12 +18,12 @@ import {
   Users, Calendar, CreditCard, Search,
   Trash2, CheckCircle2, AlertCircle, Clock,
   RefreshCw, ChevronRight, UserCheck,
-  Phone, FileSpreadsheet, QrCode, DollarSign, Trophy
+  Phone, FileSpreadsheet, QrCode, DollarSign, MessageCircle
 } from "lucide-react";
 import { Member, SessionItem, AttendanceRecord, AppNotification, AppSettings, FinancialLog } from "@/lib/db";
 
-export default function Home({ canManageFinance, openPeople = false }: { canManageFinance: boolean; openPeople?: boolean }) {
-  const [activeTab, setActiveTab] = useState<"members" | "schedule" | "billing" | "finance" | "people">(openPeople && canManageFinance ? "people" : canManageFinance?"members":"schedule");
+export default function Home({ canManageFinance, teacherId, openPeople = false }: { canManageFinance: boolean; openPeople?: boolean; teacherId?: string }) {
+  const [activeTab, setActiveTab] = useState<"members" | "schedule" | "billing" | "finance" | "people" | "chat">(openPeople && canManageFinance ? "people" : canManageFinance?"members":"schedule");
   const [direction, setDirection] = useState<"forward" | "back" | null>(null);
   function switchTab(id: typeof activeTab, button: HTMLButtonElement) {
     if (id === activeTab) return;
@@ -258,7 +259,7 @@ try {
         <section key={activeTab} data-direction={direction} className="club-section space-y-5">
         <div className="club-heading flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
-            {{ members: showClasses ? "Анги" : selectedClass?.title || "Сурагчид", schedule: "Хуваарь ба ирц", billing: "Төлбөрийн хяналт", finance: "Санхүү", people: "Бүртгэлтэй хүмүүс" }[activeTab]}
+            {{ members: showClasses ? "Анги" : selectedClass?.title || "Сурагчид", schedule: canManageFinance ? "Хуваарь ба ирц" : "Удирдаж буй анги", chat: "Чат", billing: "Төлбөрийн хяналт", finance: "Санхүү", people: "Бүртгэлтэй хүмүүс" }[activeTab]}
           </h2>
           {showClasses && <AddSessionModal members={members} onSessionAdded={fetchAllData} />}
           {activeTab === "members" && !showClasses && !selectedClass && <AddMemberModal canManageFinance={canManageFinance} onMemberAdded={fetchAllData} />}
@@ -295,7 +296,7 @@ try {
         {/* --- ТАБ 1: ХУВААРЬ & ИРЦИЙН ШИНЭЧЛЭГДСЭН СИСТЕМ --- */}
         {activeTab === "schedule" && (
           <AttendanceManager
-            sessions={sessions}
+            sessions={canManageFinance ? sessions : sessions.filter(s => s.teacherId === teacherId)}
             members={members}
             attendances={attendances}
             onAttendanceSaved={(sessionId, date, ids, records) => {
@@ -472,6 +473,7 @@ try {
         )}
 
         {/* Төлбөрийн хугацааны хяналт */}
+        {!canManageFinance && activeTab === "chat" && <ChildPortal teacher />}
         {canManageFinance && activeTab === "people" && <PortalAdmin />}
         {canManageFinance && activeTab === "billing" && (
           <PaymentOverview members={members} loading={loading} onPayment={member => { setMemberTab("payments"); setSelectedMember(member); }} />
@@ -492,11 +494,12 @@ try {
       <nav aria-label="Үндсэн цэс" className="club-navigation">
         {([
           { id: "members", label: canManageFinance ? "Анги" : "Сурагчид", icon: Users, admin: true },
-          { id: "schedule", label: canManageFinance?"Ирц":"Анги · Ирц", icon: Calendar, admin: false },
+          { id: "schedule", label: canManageFinance?"Ирц":"Удирдаж буй анги", icon: Calendar, admin: false },
           { id: "billing", label: "Төлбөр", icon: CreditCard, admin: true },
           { id: "finance", label: "Санхүү", icon: DollarSign, admin: true },
           { id: "people", label: "Хүмүүс", icon: UserCheck, admin: true },
-        ] as const).filter(item => !item.admin || canManageFinance).map(({ id, label, icon: Icon }) => (
+          { id: "chat", label: "Чат", icon: MessageCircle, admin: false },
+        ] as const).filter(item => item.id === "chat" ? !canManageFinance : !item.admin || canManageFinance).map(({ id, label, icon: Icon }) => (
           <button key={id} type="button" aria-current={activeTab === id ? "page" : undefined} onClick={event => { if(id === "members" && canManageFinance) openRoster(null); switchTab(id, event.currentTarget); }}>
             <i aria-hidden="true" className="nav-lens" />
             <Icon size={20} /><span>{label}</span>

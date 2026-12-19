@@ -4,6 +4,7 @@ import { scheduleSummary, WEEKDAYS } from "./schedules";
 import { getSupabaseAdmin } from "./supabase/server";
 
 interface SessionRow {
+  teacher_id: string | null;
   id: string;
   title: string;
   coach: string;
@@ -48,6 +49,7 @@ export async function getSessions(id?: string): Promise<SessionItem[]> {
         id: row.id,
         title: row.title,
         coach: row.coach,
+        teacherId: row.teacher_id ?? undefined,
         capacity: row.capacity,
         scheduleType: row.schedule_type,
         specificDate: row.specific_date || "",

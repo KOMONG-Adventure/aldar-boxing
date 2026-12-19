@@ -68,6 +68,7 @@ export interface SessionTimeSlot {
 }
 
 export interface SessionItem {
+  teacherId?: string;
   id: string;
   title: string;
   time: string;

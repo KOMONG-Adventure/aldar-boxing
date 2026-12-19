@@ -10,6 +10,7 @@ import {
   UserRound,
   ChevronRight,
   Clock,
+  MessageCircle,
 } from "lucide-react";
 
 import { billingToday } from "@/lib/billing";
@@ -18,6 +19,7 @@ import { useEffect, useState } from "react";
 import TeacherControls from "./TeacherControls";
 import AppearanceControl from "./AppearanceControl";
 import ClubInstall from "./ClubInstall";
+import ChildPortal from "./ChildPortal";
 import UserInbox from "./UserInbox";
 import AddMemberModal from "./AddMemberModal";
 type Child = {
@@ -188,7 +190,7 @@ export default function ParentDashboard() {
                 classes: "Анги",
                 attendance: "Ирц",
                 payments: "Төлбөр",
-                children: "Мэдээлэл",
+                children: "Мэдээлэл", chat: "Чат",
                 notifications: "Мэдэгдэл",
                 settings: "Тохиргоо",
               }[tab]
@@ -206,6 +208,7 @@ export default function ParentDashboard() {
               ["attendance", "Ирц", Calendar],
               ["payments", "Төлбөр", CreditCard],
               ["children", "Мэдээлэл", UserRound],
+              ["chat", "Чат", MessageCircle],
             ] as const
           ).map(([key, label, Icon]) => (
             <button
@@ -224,6 +227,7 @@ export default function ParentDashboard() {
           <UserInbox onUnreadChange={setUnread} />
         </div>
         <div key={"panel-"+tab} className="family-panel space-y-4">
+        {tab === "chat" && <ChildPortal chatOnly />}
         {tab === "classes" && (
           <section className="class-directory">
             {data && (

@@ -572,7 +572,7 @@
 @media screen {
   .family-navigation {isolation:isolate; margin:0!important;}
   .family-navigation::before {
-    content:"";position:absolute;inset:5px auto 5px 5px;width:calc((100% - 10px)/4);
+    content:"";position:absolute;inset:5px auto 5px 5px;width:calc((100% - 10px)/5);
     border-radius:inherit;z-index:-1;pointer-events:none;
     transform:translateX(var(--position,0%));
     background:radial-gradient(ellipse at 20% 0%,var(--glint),transparent 65%),
@@ -583,6 +583,7 @@
   .family-navigation[data-tab=attendance]{--position:100%}
   .family-navigation[data-tab=payments]{--position:200%}
   .family-navigation[data-tab=children]{--position:300%}
+  .family-navigation[data-tab=chat]{--position:400%}
   .family-navigation:is([data-tab=settings],[data-tab=notifications])::before{opacity:0}
   .family-navigation button[aria-current=page]{background:none;box-shadow:none;color:var(--color-red-600)}
   .family-badge{position:absolute;right:0;top:0;background:var(--color-red-600);color:white;font-size:10px;line-height:17px;min-width:17px;border-radius:12px;font-weight:700}
