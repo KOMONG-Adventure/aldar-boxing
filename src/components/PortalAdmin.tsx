@@ -59,6 +59,7 @@ export default function PortalAdmin({
     fetch("/api/parent-accounts")
       .then(async (r) => {
         const d = await r.json();
+        if (r.status === 401) { window.location.replace("/bagsh"); return; }
         if (!r.ok) throw new Error(d.error);
         setStudents(d.students);
         setClasses(d.classes);

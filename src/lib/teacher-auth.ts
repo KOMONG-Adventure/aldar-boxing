@@ -63,7 +63,7 @@ export async function authorizeTeacher(request: Request, adminOnly = false, allo
   const teacher = await getTeacher(true);
   if (!teacher) {
     return NextResponse.json(
-      { error: "Багшийн эрхээр нэвтэрнэ үү." },
+      { error: "Нэвтрэх хугацаа дууссан байна. Дахин нэвтэрнэ үү." },
       { status: 401 },
     );
   }

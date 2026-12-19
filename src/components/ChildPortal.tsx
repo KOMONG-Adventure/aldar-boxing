@@ -148,6 +148,7 @@ export default function ChildPortal({
     fetch("/api/class-chat",{cache:"no-store",signal:controller.signal})
       .then(async (r) => {
         const data = await r.json();
+        if (r.status === 401) { window.location.replace("/bagsh"); return; }
         if (!r.ok) throw Error(data.error || "Чат ачаалсангүй.");
         if (!controller.signal.aborted) set(data);
       })
